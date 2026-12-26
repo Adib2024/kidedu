@@ -7,6 +7,7 @@ import {
   genPattern, genBeforeAfter, genPlace, genFraction, genColorName, genColorFind, genColorObject, genColorMix, RAINBOW_BANK,
   genFruitName, genFruitPick,
 } from "./questions.js";
+import { MORE_GAMES } from "./games-more.js";
 
 const N = 10;
 const lv = (name, gen) => ({ name, gen: () => make(N, gen) });
@@ -222,7 +223,7 @@ export const MEMORY_SETS = [
 // =====================================================================
 export const GAMES = [
   {
-    id: "bijak-sifir", title: "Bijak Sifir", emoji: "✖️", color: "#ddf3ff", desc: "Hafal sifir 2 hingga 12 tahap demi tahap.",
+    id: "bijak-sifir", cat: "matematik", age: "7–12", title: "Bijak Sifir", emoji: "✖️", color: "#ddf3ff", desc: "Hafal sifir 2 hingga 12 tahap demi tahap.",
     levels: [
       ...Array.from({ length: 11 }, (_, i) => lv(`Sifir ${i + 2}`, genTimes(i + 2))),
       lv("Sifir Campur", genTimes(0)),
@@ -230,7 +231,7 @@ export const GAMES = [
     ],
   },
   {
-    id: "matematik-1", title: "Matematik Kertas 1", emoji: "➕", color: "#ffecd9", desc: "Tambah, tolak & soalan cerita.",
+    id: "matematik-1", cat: "matematik", age: "5–8", title: "Matematik Kertas 1", emoji: "➕", color: "#ffecd9", desc: "Tambah, tolak & soalan cerita.",
     levels: [
       lv("Kira & Tambah (≤5)", genAdd(5, true)),
       lv("Tambah (≤10)", genAdd(10)),
@@ -243,7 +244,7 @@ export const GAMES = [
     ],
   },
   {
-    id: "matematik-2", title: "Matematik Kertas 2", emoji: "🔢", color: "#fff3c4", desc: "Kira objek, pola nombor, nilai tempat, bentuk & pecahan.",
+    id: "matematik-2", cat: "matematik", age: "5–8", title: "Matematik Kertas 2", emoji: "🔢", color: "#fff3c4", desc: "Kira objek, pola nombor, nilai tempat, bentuk & pecahan.",
     levels: [
       lv("Kira Objek", genCount(10)),
       lv("Besar & Kecil", genBiggest),
@@ -256,7 +257,7 @@ export const GAMES = [
     ],
   },
   {
-    id: "kenali-buah", title: "Kenali Buah-buahan", emoji: "🍉", color: "#ffe0e0", desc: "Nama, warna, huruf & fakta buah.",
+    id: "kenali-buah", cat: "prasekolah", age: "3–6", title: "Kenali Buah-buahan", emoji: "🍉", color: "#ffe0e0", desc: "Nama, warna, huruf & fakta buah.",
     levels: [
       lv("Teka Nama Buah", genFruitName),
       lv("Cari Gambar Buah", genFruitPick),
@@ -267,7 +268,7 @@ export const GAMES = [
     ],
   },
   {
-    id: "hero-warna", title: "Hero & Heroin Warna", emoji: "🦸", color: "#ffe0f0", desc: "Kenali warna, campur warna & pelangi.",
+    id: "hero-warna", cat: "prasekolah", age: "3–6", title: "Hero & Heroin Warna", emoji: "🦸", color: "#ffe0f0", desc: "Kenali warna, campur warna & pelangi.",
     levels: [
       lv("Apa Warna Ini?", genColorName("ms")),
       lv("Cari Warna", genColorFind),
@@ -278,7 +279,7 @@ export const GAMES = [
     ],
   },
   {
-    id: "dunia-cuaca", title: "Misi Dunia Cuaca", emoji: "🌦️", color: "#e3f6ff", desc: "Kenali cuaca, persediaan & keselamatan.",
+    id: "dunia-cuaca", cat: "dunia", age: "4–8", title: "Misi Dunia Cuaca", emoji: "🌦️", color: "#e3f6ff", desc: "Kenali cuaca, persediaan & keselamatan.",
     levels: [
       lv("Kenali Cuaca", () => (Math.random() < 0.5 ? wName() : wPick())),
       lv("Persediaan Cuaca", () => (Math.random() < 0.6 ? wBring() : wWear())),
@@ -288,7 +289,7 @@ export const GAMES = [
     ],
   },
   {
-    id: "learn-english", title: "Learn English", emoji: "🔤", color: "#efe7ff", desc: "Vocabulary, spelling & opposites.",
+    id: "learn-english", cat: "bahasa", age: "4–9", title: "Learn English", emoji: "🔤", color: "#efe7ff", desc: "Vocabulary, spelling & opposites.",
     lang: "en",
     levels: [
       lv("Animals", mixVocab(vocab(ANIMALS), vocabPick(ANIMALS))),
@@ -302,7 +303,7 @@ export const GAMES = [
     ],
   },
   {
-    id: "simpulan-bahasa", title: "Simpulan Bahasa", emoji: "📜", color: "#f3e8ff", desc: "Fahami 40 simpulan bahasa Melayu.",
+    id: "simpulan-bahasa", cat: "bahasa", age: "8–12", title: "Simpulan Bahasa", emoji: "📜", color: "#f3e8ff", desc: "Fahami 40 simpulan bahasa Melayu.",
     levels: [
       { name: "Maksud 1–14", gen: simpMeaning(0, 14) },
       { name: "Maksud 15–28", gen: simpMeaning(14, 28) },
@@ -312,7 +313,7 @@ export const GAMES = [
     ],
   },
   {
-    id: "ingat-padan", title: "Ingat & Padan", emoji: "🧠", color: "#ecfbd6", desc: "Latih daya ingatan — padankan kad yang sama!",
+    id: "ingat-padan", cat: "minda", age: "3–12", title: "Ingat & Padan", emoji: "🧠", color: "#ecfbd6", desc: "Latih daya ingatan — padankan kad yang sama!",
     type: "memory",
     levels: [
       { name: "4 Pasang", pairs: 4, cols: 4 },
@@ -322,6 +323,7 @@ export const GAMES = [
       { name: "12 Pasang", pairs: 12, cols: 6 },
     ],
   },
+  ...MORE_GAMES,
 ];
 export const gameById = (id) => GAMES.find((g) => g.id === id);
 export { shuffle };

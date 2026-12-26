@@ -19,7 +19,8 @@ function checkRound(where, qs, expectLen) {
 
 test("every game level generates 10 valid questions (20 rounds each)", () => {
   for (const g of GAMES) {
-    if (g.type === "memory") continue;
+    if (g.type && g.type !== "rush") continue;
+    if (g.type === "rush") { g.levels.forEach((l) => checkRound(`${g.id}/${l.name}`, Array.from({ length: 30 }, () => l.gen()), 30)); continue; }
     g.levels.forEach((l) => { for (let r = 0; r < 20; r++) checkRound(`${g.id}/${l.name}`, l.gen(), 10); });
   }
 });

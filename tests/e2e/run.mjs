@@ -59,13 +59,16 @@ const playQuiz = async (b, max = 25) => {
 // ------------------------------------------------------------------ navigation & shell
 await scenario("landing renders with Playora branding, no CSP violations", async (b) => {
   await b.goto(URL_);
-  await b.waitFor(".logo-type");
+  await b.waitFor(".lp2-hero h1");
   assert.match(await b.eval("document.title"), /Playora/);
-  assert.match(await b.text(".logo-type"), /Play\s*ora/);
-  assert.equal(await b.eval("document.querySelectorAll('.lp-sec').length"), 9);
-  const total = await b.eval("import('/js/sections.js').then(m => m.TOTAL_TOPICS)");
-  assert.ok(total > 190, `total topics ${total}`);
-  assert.equal(await b.eval("[...document.querySelectorAll('.lp-sec-h .small')].reduce((n, e) => n + parseInt(e.textContent), 0)"), total);
+  assert.match(await b.text(".brand"), /Playora/);
+  // every figure on the sales page comes from the real catalogue
+  const real = await b.eval("import('/js/pages/landing.js').then(m => m.landingStats())");
+  assert.ok(real.chapters >= 170 && real.games >= 19, JSON.stringify(real));
+  assert.equal(await b.eval("parseInt(document.querySelector('.lp2-stats b').textContent)"), real.chapters);
+  assert.equal(await b.eval("document.querySelectorAll('.lp2-subj article').length"), 4);
+  assert.ok((await b.text(".lp2-stats")).includes(`${real.games}`));
+  assert.ok(await b.eval("!!document.querySelector('[data-guest]')"), "try-now button");
 });
 
 await scenario("protected route redirects to login and returns after sign-in", async (b) => {
@@ -177,6 +180,46 @@ await scenario("memory game completes and records stars", async (b) => {
     for (const [a,c] of Object.values(by)) { a.click(); await new Promise(r=>setTimeout(r,120)); c.click(); await new Promise(r=>setTimeout(r,250)); }})()`);
   await b.wait(1300);
   assert.match(await b.text(".result"), /Cemerlang/);
+});
+
+await scenario("new games: sliding puzzle and sudoku are solvable to 3 stars, maze responds to keys, rush counts down", async (b) => {
+  await guest(b);
+  // sliding puzzle: solve the board shown on screen with a breadth-first search
+  await b.hash("/games/puzzle-gelongsor?lv=0");
+  await b.waitFor(".slide .tile-s");
+  await b.eval(`(async()=>{
+    const read=()=>[...document.querySelectorAll('.slide .tile-s')].map(t=>t.classList.contains('blank')?0:+t.textContent);
+    const n=3, goal='1,2,3,4,5,6,7,8,0', start=read();
+    const prev=new Map([[start.join(), null]]), q=[start];
+    while(q.length){ const b=q.shift(), k=b.join(); if(k===goal) break; const z=b.indexOf(0);
+      for(const t of [z-n,z+n,(z%n)?z-1:-1,(z%n<n-1)?z+1:-1]) if(t>=0&&t<n*n){ const c=[...b]; [c[z],c[t]]=[c[t],c[z]]; const ck=c.join(); if(!prev.has(ck)){prev.set(ck,[k,b[t]]); q.push(c);} } }
+    const moves=[]; for(let k=goal; prev.get(k); k=prev.get(k)[0]) moves.unshift(prev.get(k)[1]);
+    for(const v of moves){ [...document.querySelectorAll('.slide button.tile-s')].find(t=>+t.textContent===v).click(); await new Promise(r=>setTimeout(r,40)); }
+  })()`);
+  await b.waitFor(".result");
+  assert.match(await b.text(".result"), /Cemerlang/);
+  // sudoku: fill every blank from a brute-force solve of the givens
+  await b.hash("/games/sudoku-mini?lv=0");
+  await b.waitFor(".sdk-c");
+  await b.eval(`(async()=>{
+    const cells=[...document.querySelectorAll('.sdk-c')], n=Math.sqrt(cells.length), syms=[...document.querySelectorAll('.sdk-p')].map(p=>p.textContent);
+    const g=cells.map(c=>c.textContent?syms.indexOf(c.textContent):-1);
+    const ok=(i,v)=>{const r=Math.floor(i/n),c=i%n; for(let k=0;k<n;k++){ if(g[r*n+k]===v||g[k*n+c]===v) return false; } const r0=r-r%2,c0=c-c%2; for(let a=0;a<2;a++)for(let d=0;d<2;d++) if(g[(r0+a)*n+c0+d]===v) return false; return true;};
+    const solve=()=>{const i=g.indexOf(-1); if(i<0) return true; for(let v=0;v<n;v++) if(ok(i,v)){g[i]=v; if(solve()) return true; g[i]=-1;} return false;};
+    const blanks=cells.map((c,i)=>c.textContent?-1:i).filter(i=>i>=0); solve();
+    for(const i of blanks){ cells[i].click(); document.querySelectorAll('.sdk-p')[g[i]].click(); await new Promise(r=>setTimeout(r,60)); }
+  })()`);
+  await b.waitFor(".result");
+  assert.match(await b.text(".result"), /tanpa sebarang kesilapan/);
+  // maze: arrow keys move Pipi (or bump a wall), and the step counter follows
+  await b.hash("/games/labirin-pipi?lv=0");
+  await b.waitFor(".maze");
+  await b.eval("for (const k of ['ArrowRight','ArrowDown','ArrowRight','ArrowDown']) document.dispatchEvent(new KeyboardEvent('keydown',{key:k}))");
+  assert.ok(await b.eval("document.querySelector('[data-moves]').textContent.match(/\\d+/)[0] >= 1"), "maze moved");
+  // balloon rush: countdown, then balloons with one correct answer
+  await b.hash("/games/balon-pantas?lv=0");
+  await b.waitFor(".balloon", 5000);
+  assert.ok(await b.eval("document.querySelectorAll('.balloon').length >= 2"));
 });
 
 await scenario("map: locked station refused, station quiz + hidden objects work", async (b) => {

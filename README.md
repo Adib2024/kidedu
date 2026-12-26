@@ -22,7 +22,7 @@ Topik baharu: tambah penjana dalam `js/school/gen-*.js`, kemudian `node scripts/
 
 | Seksyen | Topik | Apa yang berfungsi |
 |---|---|---|
-| 🎮 Games Online | 9 | Bijak Sifir (13 tahap), Matematik 1 & 2, Buah-buahan, Warna, Cuaca, Learn English, Simpulan Bahasa (40), Ingat & Padan. Soalan dijana rawak, tahap dibuka berperingkat, bacaan suara. |
+| 🎮 Games Online | 19 | 121 tahap dalam 7 kategori (Prasekolah, Minda & Logik, Arcade, Kreatif & Muzik, Matematik, Bahasa, Sains & Dunia). Kuiz: Bijak Sifir, Matematik 1 & 2, Buah, Warna, Cuaca, Learn English, Simpulan Bahasa, Kira Bersama, Bentuk & Saiz, Huruf & Bunyi, Dunia Haiwan, Corak Bijak. Interaktif (`js/arcade.js`): Ingat & Padan, Labirin Pipi, Sudoku Mini (satu penyelesaian), Balon Pantas (60 saat), Ikut Rentak (zilofon + main bebas), Puzzle Gelongsor. |
 | 🗺️ Peta Kartun | 7 | Peta SVG berliku dengan stesen berkunci: membaca, objek tersembunyi (6 babak), duit Malaysia (syiling/wang kertas/baki), warna, matematik, jam & kalendar, sifir. |
 | 📚 Buku Cerita | 11 | Cerita asli BM, baca automatik (TTS) dengan sorotan perkataan, swipe, pengajaran + kuiz kefahaman. |
 | 🖍️ Pensel Warna Digital | 8 | Surih nombor/huruf/perkataan dengan **semakan automatik** (liputan & ketepatan → bintang), mewarna ikut nombor (disemak), arahan bentuk-warna, lukis bebas dengan cop, galeri. |
@@ -51,7 +51,8 @@ Tanpa konfigurasi, app berjalan dalam **Mod Demo**: akaun & data disimpan dalam 
    |---|---|
    | `…0001_baseline` | anak, kemajuan, data kunci/nilai, maklum balas + RLS |
    | `…0002_learning_platform` | profil, admin, katalog aktiviti + audit, `learning_attempts`, RPC `record_attempt` (skor disahkan pelayan), `child_stats`, kegemaran, matlamat mingguan, had 10 anak |
-   | `…0003_seed_activities` | 36 keluarga aktiviti (dijana: `node scripts/gen-activities-seed.mjs`) |
+   | `…0003_seed_activities` | 36 keluarga aktiviti asal |
+   | `…0010_games_more` | 10 games baharu (dijana: `node scripts/gen-activities-seed.mjs <fail-baharu.sql>`; sentiasa tulis fail BAHARU) |
    | `…0004_feedback_hardening` | maklum balas: tulis sahaja melalui API |
    | `…0005_advisor_fixes` | pembetulan advisor Supabase (fungsi pencetus tidak boleh dipanggil, indeks FK) |
    | `…0006_delete_account` | RPC `delete_my_account()` — ibu/bapa padam akaun sendiri; semua data keluarga dipadam secara cascade |
@@ -122,7 +123,9 @@ js/main.js               — router, shell, auth, hub (+carian), anak, ganjaran,
 js/feedback.js           — borang maklum balas penguji (db artifact claude.ai / Supabase)
 js/store.js              — lapisan data: Mod Demo (localStorage) / Supabase REST
 js/engine.js             — enjin kuiz, keputusan, memory, objek tersembunyi
-js/data/*                — kosa kata, penjana soalan, games, peta, buku, gambar, tips
+js/data/*                — kosa kata, penjana soalan, games (games.js + games-more.js), peta, buku, gambar, tips
+js/arcade.js             — enjin games interaktif: labirin, sudoku, balon pantas, ikut rentak, puzzle gelongsor
+scripts/poster.mjs       — jana poster promosi (marketing/poster.html + PNG 1080×1350) daripada angka katalog sebenar
 js/pages/*               — setiap seksyen
 js/progression.js        — XP/tahap, misi, matlamat mingguan, titik lemah, cadangan (fungsi tulen)
 js/school/*              — Sekolah: kurikulum, penjana soalan (gen-math/bm/en/sains), langkah penyelesaian (steps.js), pemain pusingan + tahap menyesuaikan, ulang kaji, laporan

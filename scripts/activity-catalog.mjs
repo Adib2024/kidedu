@@ -10,7 +10,7 @@ export async function buildCatalog() {
 
   const rows = [];
   for (const g of GAMES) {
-    rows.push({ id: `game:${g.id}`, category: "games", title: g.title, kind: g.type === "memory" ? "stars" : "quiz", qc: g.type === "memory" ? null : 10, items: g.levels.map((_, i) => String(i)) });
+    rows.push({ id: `game:${g.id}`, category: "games", title: g.title, kind: g.type ? "stars" : "quiz", qc: g.type ? null : 10, items: g.levels.map((_, i) => String(i)) });
   }
   for (const m of MAPS) {
     const kinds = new Set(m.stations.map((s) => s.type));
