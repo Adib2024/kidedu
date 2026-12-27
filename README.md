@@ -1,4 +1,4 @@
-# 🐼 Playora
+# 🐼 Ilmora
 
 Platform pembelajaran kanak-kanak Prasekolah hingga Darjah 6 (BM/English) — **belajar sambil bermain** — dengan zon khas untuk ibu.
 Web app statik (PWA) tanpa build step: HTML + CSS + JavaScript ES modules. Boleh dipasang ke skrin utama telefon.
@@ -33,7 +33,7 @@ Topik baharu: tambah penjana dalam `js/school/gen-*.js`, kemudian `node scripts/
 | 📒 Planner | 8 | Harian, penjejak tabiat bulanan, rutin anak (beri ⭐), jurnal syukur, matlamat, mood/tidur bulanan, jadual mingguan anak, menu & senarai belanja (dengan jumlah RM). |
 | 🎧 Tips Keibubapaan | 12 | Masa skrin, membaca bersama, tidur, tantrum, emosi, dwibahasa, keselamatan digital, rehat ibu — dengan pemain audio (TTS, kelajuan, sorotan). |
 
-Juga: **Cuba Terus** tanpa daftar (data dalam peranti; *Simpan ke akaun* memindahkannya), butang **Pasang Playora** (PWA), akaun ibu/bapa, **berbilang profil anak**, bintang → 30 pelekat + 10 lencana, laporan kemajuan (boleh cetak), tetapan bunyi/suara, mod luar talian (service worker).
+Juga: **Cuba Terus** tanpa daftar (data dalam peranti; *Simpan ke akaun* memindahkannya), butang **Pasang Ilmora** (PWA), akaun ibu/bapa, **berbilang profil anak**, bintang → 30 pelekat + 10 lencana, laporan kemajuan (boleh cetak), tetapan bunyi/suara, mod luar talian (service worker).
 
 ## Dua mod: Anak & Ibu Bapa
 
@@ -90,11 +90,22 @@ Sekali sahaja:
 
 **Rollback:** Actions → pilih larian deploy terdahulu yang berjaya → *Re-run jobs* (atau `git revert` commit bermasalah dan push). Migrasi pangkalan data hanya menambah objek; jika perlu berpatah balik, nyahterbit aktiviti melalui halaman admin atau tulis migrasi pembetulan baharu — jangan sunting migrasi yang telah digunakan.
 
+## Deploy (Cloudflare Pages — ilmora.pages.dev, percuma)
+
+Workflow yang sama turut menyiarkan `_site` ke Cloudflare Pages apabila dua *repository secret* ditetapkan (tanpa secret, langkah ini dilangkau):
+
+1. Cloudflare → **My Profile → API Tokens → Create Token** → templat **Edit Cloudflare Workers** *atau* token khusus dengan kebenaran **Account → Cloudflare Pages → Edit** sahaja.
+2. GitHub → **Settings → Secrets and variables → Actions → New repository secret**: `CLOUDFLARE_API_TOKEN` (token tadi) dan `CLOUDFLARE_ACCOUNT_ID` (Cloudflare dashboard → Workers & Pages → *Account ID* di sebelah kanan).
+3. Push (atau *Actions → Run workflow*). Projek `ilmora` dicipta secara automatik; tukar nama dengan *repository variable* `CF_PAGES_PROJECT` jika `ilmora` sudah diambil.
+4. Supabase → **Authentication → URL Configuration**: tetapkan *Site URL* `https://ilmora.pages.dev` dan tambah URL yang sama dalam *Redirect URLs* (pautan sahkan emel & reset kata laluan).
+
+Token hanya digunakan dalam GitHub Actions — tidak pernah dihantar ke pelayar. Plan percuma Cloudflare Pages tidak memerlukan kad kredit untuk laman statik ini.
+
 ## Suara semula jadi (Google Cloud Text-to-Speech)
 
-Suara peranti (Web Speech) selalunya berbunyi seperti robot, terutama apabila telefon tiada suara Bahasa Melayu. Playora boleh memainkan **rakaman suara neural** untuk ~5,000 ayat tetap (cerita, tips, perkataan & ayat dengar, nombor, bank soalan). Ayat tanpa rakaman (cth. soalan tambah rawak) masih guna suara peranti.
+Suara peranti (Web Speech) selalunya berbunyi seperti robot, terutama apabila telefon tiada suara Bahasa Melayu. Ilmora boleh memainkan **rakaman suara neural** untuk ~5,000 ayat tetap (cerita, tips, perkataan & ayat dengar, nombor, bank soalan). Ayat tanpa rakaman (cth. soalan tambah rawak) masih guna suara peranti.
 
-1. [Google Cloud Console](https://console.cloud.google.com/) → cipta projek (cth. `playora`) → aktifkan **Billing** (diperlukan walaupun dalam kuota percuma).
+1. [Google Cloud Console](https://console.cloud.google.com/) → cipta projek (cth. `ilmora`) → aktifkan **Billing** (diperlukan walaupun dalam kuota percuma).
 2. *APIs & Services → Library* → aktifkan **Cloud Text-to-Speech API**.
 3. *APIs & Services → Credentials → Create credentials → API key* → *Edit* → **API restrictions: Cloud Text-to-Speech API sahaja**.
 4. GitHub repo → *Settings → Secrets and variables → Actions → New repository secret*: `GOOGLE_TTS_API_KEY` = kunci tadi. (Jangan sesekali letak kunci ini dalam `config.js` atau kod pelayar.)

@@ -26,7 +26,7 @@ export function levelInfo(xp = 0) {
   return { level, xp, start, next, pct: Math.round(((xp - start) / (next - start)) * 100) };
 }
 
-export const LEVEL_TITLES = ["Tunas Ceria", "Penjelajah Kecil", "Bintang Kelas", "Hero Ilmu", "Juara Bijak", "Pakar Playora"];
+export const LEVEL_TITLES = ["Tunas Ceria", "Penjelajah Kecil", "Bintang Kelas", "Hero Ilmu", "Juara Bijak", "Pakar Ilmora"];
 export const levelTitle = (level) => LEVEL_TITLES[Math.min(LEVEL_TITLES.length - 1, level - 1)];
 
 // ---------------------------------------------------------------- time helpers (Malaysia time)

@@ -26,7 +26,7 @@ export function landing(el) {
 
   el.innerHTML = `
   <header class="topbar"><div class="wrap">
-    <a class="brand" href="#/" aria-label="Playora"><span class="logo">🐼</span><span class="txt">Playora</span></a><span class="spacer"></span>
+    <a class="brand" href="#/" aria-label="Ilmora"><span class="logo">🐼</span><span class="txt">Ilmora</span></a><span class="spacer"></span>
     <nav class="lp-nav" aria-label="Halaman"><a href="#ciri">Ciri</a><a href="#sekolah">Sekolah</a><a href="#games">Games</a><a href="#ibubapa">Ibu Bapa</a><a href="#soalan">Soalan</a></nav>
     ${logged ? `<a class="btn sm" href="#/app">Buka App</a>` : `<a class="btn sm ghost" href="#/masuk">Log Masuk</a>`}
   </div></header>
@@ -35,7 +35,7 @@ export function landing(el) {
       <div class="lp2-copy">
         <span class="lp2-pill">🇲🇾 Dibina untuk anak-anak Malaysia · BM & English</span>
         <h1>Anak belajar sambil bermain — dari <span class="hl">Prasekolah</span> hingga <span class="hl">Tahun 6</span>.</h1>
-        <p class="lp2-lead">${S.chapters} bab ikut topik KSSR, ${S.games} games pendidikan dan laporan kemajuan untuk ibu bapa. Bila anak salah, Playora terangkan sebabnya, langkah demi langkah.</p>
+        <p class="lp2-lead">${S.chapters} bab ikut topik KSSR, ${S.games} games pendidikan dan laporan kemajuan untuk ibu bapa. Bila anak salah, Ilmora terangkan sebabnya, langkah demi langkah.</p>
         <div class="lp2-cta">${cta}</div>
         <p class="lp2-note">✅ Tiada kad kredit &nbsp; ✅ Tiada iklan &nbsp; ✅ Cuba terus tanpa daftar</p>
       </div>
@@ -52,7 +52,7 @@ export function landing(el) {
         <span class="float f1">☁️</span><span class="float f2">⭐</span><span class="float f3">🏝️</span><span class="float f4">🏅</span>
       </div>
     </div>
-    <div class="wrap"><div class="lp2-stats" aria-label="Kandungan Playora">
+    <div class="wrap"><div class="lp2-stats" aria-label="Kandungan Ilmora">
       <div><b>${S.chapters}</b><span>bab KSSR</span></div>
       <div><b>${S.subjects}</b><span>subjek: Mat · BM · English · Sains</span></div>
       <div><b>${S.games}</b><span>games · ${S.levels} tahap</span></div>
@@ -62,7 +62,7 @@ export function landing(el) {
     <div class="wrap">
       <section id="ciri">
         <div class="lp2-head"><span class="kick">Bukan sekadar games</span><h2>Belajar betul-betul, bukan sekadar tekan-tekan</h2>
-          <p>Kebanyakan app hanya memberi markah. Playora mengajar semasa anak bermain.</p></div>
+          <p>Kebanyakan app hanya memberi markah. Ilmora mengajar semasa anak bermain.</p></div>
         <div class="lp2-feat">
           ${[
             ["💡", "#fff1c9", "Penerangan bila salah", "Setiap jawapan salah disertakan sebab, contohnya ayat bukti daripada petikan atau fakta Sains yang betul."],
@@ -131,9 +131,9 @@ export function landing(el) {
       </section>
 
       <section>
-        <div class="lp2-head"><span class="kick">Bandingkan</span><h2>Kenapa pilih Playora?</h2></div>
+        <div class="lp2-head"><span class="kick">Bandingkan</span><h2>Kenapa pilih Ilmora?</h2></div>
         <div class="lp2-compare" role="table" aria-label="Perbandingan">
-          <div class="r h" role="row"><span role="columnheader"></span><span role="columnheader">App games biasa</span><span role="columnheader" class="us">🐼 Playora</span></div>
+          <div class="r h" role="row"><span role="columnheader"></span><span role="columnheader">App games biasa</span><span role="columnheader" class="us">🐼 Ilmora</span></div>
           ${[
             ["Umur", "Biasanya 3–7 tahun", "Prasekolah hingga Tahun 6"],
             ["Ikut sukatan sekolah", "Jarang", `${S.chapters} bab KSSR, 4 subjek`],
@@ -169,11 +169,11 @@ export function landing(el) {
         <div class="lp2-head"><h2>Soalan lazim</h2></div>
         <div class="faq">
           ${[
-            ["Untuk umur berapa?", "Prasekolah (3–6 tahun) hingga Tahun 6. Tetapkan Darjah anak dalam profil dan Playora akan mencadangkan bab yang sesuai."],
-            ["Adakah ia ikut silibus sekolah?", `Bahagian Sekolah disusun mengikut topik KSSR Matematik, Bahasa Melayu, English dan Sains Tahun 1–6 (${S.chapters} bab). Playora ialah bahan latihan tambahan, bukan pengganti guru.`],
+            ["Untuk umur berapa?", "Prasekolah (3–6 tahun) hingga Tahun 6. Tetapkan Darjah anak dalam profil dan Ilmora akan mencadangkan bab yang sesuai."],
+            ["Adakah ia ikut silibus sekolah?", `Bahagian Sekolah disusun mengikut topik KSSR Matematik, Bahasa Melayu, English dan Sains Tahun 1–6 (${S.chapters} bab). Ilmora ialah bahan latihan tambahan, bukan pengganti guru.`],
             ["Perlu daftar untuk mencuba?", "Tidak. Tekan “Cuba Percuma” dan terus main. Jika suka, daftar akaun dan kemajuan percubaan boleh dipindahkan ke akaun."],
             ["Perlu internet?", "Selepas dibuka sekali, kebanyakan aktiviti boleh digunakan walaupun sambungan lemah. Untuk menyegerakkan data akaun, internet diperlukan."],
-            ["Boleh guna di telefon & tablet?", "Boleh. Playora berfungsi dalam pelayar dan boleh dipasang ke skrin utama seperti app biasa (Android, iPhone, PC)."],
+            ["Boleh guna di telefon & tablet?", "Boleh. Ilmora berfungsi dalam pelayar dan boleh dipasang ke skrin utama seperti app biasa (Android, iPhone, PC)."],
             ["Adakah data anak selamat?", "Kami hanya menyimpan nama panggilan, umur/Darjah (pilihan), avatar & kemajuan. Tiada iklan dan tiada perkongsian data. Baca <a href='#/privasi'>Polisi Privasi</a>."],
           ].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}
         </div>
@@ -188,7 +188,7 @@ export function landing(el) {
       </section>
     </div>
   </main>
-  <footer class="footer">🐼 <b>Playora</b> · Belajar sambil bermain · <a href="#/privasi">Polisi Privasi</a><br>© ${new Date().getFullYear()} · Dibina dengan 💖 untuk anak-anak Malaysia</footer>`;
+  <footer class="footer">🐼 <b>Ilmora</b> · Belajar sambil bermain · <a href="#/privasi">Polisi Privasi</a><br>© ${new Date().getFullYear()} · Dibina dengan 💖 untuk anak-anak Malaysia</footer>`;
 
   bindInstall(el);
   el.querySelectorAll(".lp-nav a").forEach((a) => (a.onclick = (e) => { e.preventDefault(); el.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" }); }));

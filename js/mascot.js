@@ -1,4 +1,4 @@
-// Pipi Panda — Playora's mascot as inline SVG, so it looks the same on every device
+// Pipi Panda — Ilmora's mascot as inline SVG, so it looks the same on every device
 // (emoji differ between Android, iOS and Windows). Moods: happy, cheer, think, oops.
 const INK = "#2d2238";
 const EYES = {

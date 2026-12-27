@@ -1,5 +1,5 @@
 // Builds the promotional poster from the app's real catalogue numbers.
-//   node scripts/poster.mjs            → marketing/poster.html (+ marketing/poster-playora.png if Playwright is available)
+//   node scripts/poster.mjs            → marketing/poster.html (+ marketing/poster-ilmora.png if Playwright is available)
 // The poster never shows a figure the app does not have: counts come from landingStats().
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -15,7 +15,7 @@ const { GAMES } = await import("../js/data/games.js");
 const S = landingStats();
 const pick = ["balon-pantas", "labirin-pipi", "ikut-rentak", "sudoku-mini", "kira-bersama", "corak-bijak"].map((id) => GAMES.find((g) => g.id === id));
 
-const html = `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Playora — poster</title>
+const html = `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Ilmora — poster</title>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&family=Chewy&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -48,9 +48,9 @@ h1 .y{color:#f97316}
 .cta small{display:block;color:#6b5a78;font-size:19px}
 .f{position:absolute;font-size:60px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
 </style></head><body><div class="p">
-<div class="top"><div class="logo">🐼</div><div class="brand">Playora</div><div class="pill">🇲🇾 BM & English</div></div>
+<div class="top"><div class="logo">🐼</div><div class="brand">Ilmora</div><div class="pill">🇲🇾 BM & English</div></div>
 <h1>Belajar sambil<br>bermain, dari<br><span class="y">Prasekolah</span> hingga<br><span class="y">Tahun 6</span>!</h1>
-<p class="lead">Bila anak salah, Playora terangkan sebabnya, langkah demi langkah.</p>
+<p class="lead">Bila anak salah, Ilmora terangkan sebabnya, langkah demi langkah.</p>
 <div class="mz"><svg viewBox="0 0 400 130" width="420" style="position:absolute;left:-60px;top:190px"><ellipse cx="200" cy="80" rx="195" ry="48" fill="#fde8b8" stroke="#e9c98f" stroke-width="4"/><ellipse cx="200" cy="70" rx="160" ry="32" fill="#86efac"/></svg><div style="position:relative">${mascot("cheer", 260, "", { outfit: null })}</div><div style="position:absolute;left:-70px;top:170px">${buddy("girl", 130)}</div><div style="position:absolute;right:-50px;top:180px">${buddy("boy", 120)}</div></div>
 <span class="f" style="right:360px;top:170px">☁️</span><span class="f" style="right:30px;top:120px">⭐</span>
 <div class="stats"><div><b>${S.chapters}</b><span>bab ikut topik KSSR</span></div><div><b>${S.subjects}</b><span>subjek: Mat · BM · English · Sains</span></div><div><b>${S.games}</b><span>games · ${S.levels} tahap</span></div><div><b>∞</b><span>soalan baharu setiap kali</span></div></div>
@@ -73,9 +73,9 @@ try {
   const p = await b.newPage({ viewport: { width: 1080, height: 1350 } });
   await p.goto(pathToFileURL(out.pathname).href, { waitUntil: "networkidle" });
   await p.waitForTimeout(500);
-  await p.screenshot({ path: new URL("../marketing/poster-playora.png", import.meta.url).pathname });
+  await p.screenshot({ path: new URL("../marketing/poster-ilmora.png", import.meta.url).pathname });
   await b.close();
-  console.log("wrote marketing/poster-playora.png (1080×1350)");
+  console.log("wrote marketing/poster-ilmora.png (1080×1350)");
 } catch (e) {
   console.log(`PNG skipped (${e.message.split("\n")[0]}) — open marketing/poster.html and screenshot it at 1080×1350.`);
 }

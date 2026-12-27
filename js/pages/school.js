@@ -377,7 +377,7 @@ export function schoolPrint(el, { subject, year, topic }) {
       <div class="meta"><span>Nama:</span><span style="max-width:170px">Tarikh:</span><span style="max-width:140px">Markah:&nbsp; &nbsp; /${qs.length}</span></div>
       <div class="instr">${esc(subj.title)} · Tahun ${y} — Jawab semua soalan.</div>
       <ol class="p-list">${body}</ol>
-      <div class="foot">Playora · Lembaran latihan percuma untuk kegunaan peribadi</div>
+      <div class="foot">Ilmora · Lembaran latihan percuma untuk kegunaan peribadi</div>
       <div class="print-only" style="page-break-before:always"><h3>Skema jawapan — ${esc(t.title)}</h3><p>${key}</p></div>
       <details class="no-print" style="margin-top:14px"><summary><b>Lihat skema jawapan</b></summary><p>${key}</p></details>`;
   };

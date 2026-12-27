@@ -63,8 +63,8 @@ export function playRound(el, opts) {
   const ladder = mode === "latihan" && opts.pool?.length > count ? makeLadder(opts.pool.map(prep)) : null;
   const qs = ladder ? Array.from({ length: count }, (_, i) => (i === 0 ? ladder.take() : null)) : opts.questions.map(prep);
   const lang = subj.lang || "ms";
-  // __playoraTimeScale: lets automated tests shorten the time challenge; never set by the app itself
-  const scale = Number(globalThis.__playoraTimeScale) || 1;
+  // __ilmoraTimeScale: lets automated tests shorten the time challenge; never set by the app itself
+  const scale = Number(globalThis.__ilmoraTimeScale) || 1;
   const state = { i: 0, score: 0, combo: 0, maxCombo: 0, lives: 3, hints: HINTS_PER_ROUND, done: false, timeLeft: Math.max(3, Math.round((opts.timeSec || 120) * scale)), results: [] };
   const answers = [], wrong = [];
   const t0 = Date.now();

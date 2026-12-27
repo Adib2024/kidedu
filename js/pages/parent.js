@@ -147,7 +147,7 @@ export async function parentHome(el, _p, query) {
 
 export function downloadCsv(c, attempts) {
   const blob = new Blob([attemptsCsv(attempts, activityLabel)], { type: "text/csv;charset=utf-8" });
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `playora-${c.name.replace(/[^\w-]+/g, "_")}-aktiviti.csv` });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `ilmora-${c.name.replace(/[^\w-]+/g, "_")}-aktiviti.csv` });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast("CSV dimuat turun ✅");
@@ -189,7 +189,7 @@ export function controlsPage(el) {
 
       <section class="pcard">
         <div class="pcard-h"><h3>🔔 Pemberitahuan</h3></div>
-        <p class="pmuted small">Playora belum menghantar emel atau pemberitahuan. Semak Ringkasan atau Laporan untuk perkembangan terkini.</p>
+        <p class="pmuted small">Ilmora belum menghantar emel atau pemberitahuan. Semak Ringkasan atau Laporan untuk perkembangan terkini.</p>
       </section>
     </div>`;
     el.querySelectorAll("[data-limit]").forEach((s) => (s.onchange = () => {

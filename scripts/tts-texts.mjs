@@ -1,4 +1,4 @@
-// Every sentence Playora can speak that is worth pre-recording with a natural voice.
+// Every sentence Ilmora can speak that is worth pre-recording with a natural voice.
 // Fixed text (stories, tips, word & sentence banks) is listed in full. Question generators are sampled:
 // a generator whose spoken prompts stay within a small set (word banks) is recorded; one that makes
 // endless variations (random sums) is left to the device voice.

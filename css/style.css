@@ -1,4 +1,4 @@
-/* ============ Playora — design system ============ */
+/* ============ Ilmora — design system ============ */
 :root {
   --sun: #ffd23f;
   --sun-2: #ffe57a;
@@ -607,7 +607,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 @keyframes found { 0% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.8); } 100% { transform: translate(-50%,-50%) scale(1.3); opacity: .35; filter: grayscale(1); } }
 @keyframes pulse { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.25); opacity: .3; } }
-/* Pasang Playora */
+/* Pasang Ilmora */
 .install-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #eef7ff; border: 2px solid #cfe6ff; text-align: left; }
 .install-card .ic { font-size: 1.8rem; }
 .install-card .grow { display: flex; flex-direction: column; min-width: 0; }

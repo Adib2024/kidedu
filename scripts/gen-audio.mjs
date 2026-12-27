@@ -1,4 +1,4 @@
-// Natural voice for Playora: synthesise every sentence from scripts/tts-texts.mjs with Google Cloud
+// Natural voice for Ilmora: synthesise every sentence from scripts/tts-texts.mjs with Google Cloud
 // Text-to-Speech and write audio/<key>.mp3 + audio/index.json (the list the app checks before speaking).
 //
 //   node scripts/gen-audio.mjs --dry-run            # what would be made, how many characters (no key needed)

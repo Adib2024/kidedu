@@ -114,9 +114,9 @@ function sea(L, id) {
 
 /** The island map. islands: [{ key, label, sub, href, stars }] in the order of LANDMARK keys. */
 export function islandMap(islands) {
-  const svg = (L, cls, id) => `<svg class="imap ${cls}" viewBox="0 0 ${L.w} ${L.h}" role="group" aria-label="Peta Pulau Playora">${sea(L, id)}${islands.map((it, i) => island(it, L.at[i][0], L.at[i][1], L.s, i)).join("")}</svg>`;
+  const svg = (L, cls, id) => `<svg class="imap ${cls}" viewBox="0 0 ${L.w} ${L.h}" role="group" aria-label="Peta Pulau Ilmora">${sea(L, id)}${islands.map((it, i) => island(it, L.at[i][0], L.at[i][1], L.s, i)).join("")}</svg>`;
   return `<section class="island-map" aria-labelledby="imap-h">
-    <h2 id="imap-h" class="sr-only">Peta Pulau Playora</h2>
+    <h2 id="imap-h" class="sr-only">Peta Pulau Ilmora</h2>
     ${svg(WIDE, "wide", "w")}${svg(TALL, "tall", "t")}
   </section>`;
 }

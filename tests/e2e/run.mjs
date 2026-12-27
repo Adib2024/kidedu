@@ -57,11 +57,11 @@ const playQuiz = async (b, max = 25) => {
 };
 
 // ------------------------------------------------------------------ navigation & shell
-await scenario("landing renders with Playora branding, no CSP violations", async (b) => {
+await scenario("landing renders with Ilmora branding, no CSP violations", async (b) => {
   await b.goto(URL_);
   await b.waitFor(".lp2-hero h1");
-  assert.match(await b.eval("document.title"), /Playora/);
-  assert.match(await b.text(".brand"), /Playora/);
+  assert.match(await b.eval("document.title"), /Ilmora/);
+  assert.match(await b.text(".brand"), /Ilmora/);
   // every figure on the sales page comes from the real catalogue
   const real = await b.eval("import('/js/pages/landing.js').then(m => m.landingStats())");
   assert.ok(real.chapters >= 170 && real.games >= 19, JSON.stringify(real));
@@ -722,7 +722,7 @@ await scenario("sekolah: other types (order words, match pairs) and the boss bat
 });
 
 await scenario("sekolah: time challenge — when time runs out the round ends and remaining questions count as wrong", async (b) => {
-  await b.addInitScript("window.__playoraTimeScale = 0.02");
+  await b.addInitScript("window.__ilmoraTimeScale = 0.02");
   await schoolKid(b, 4);
   await b.hash("#/sekolah/main/mat/4/koordinat/masa");
   await b.waitFor(".timer");
@@ -838,12 +838,12 @@ await scenario("Kedai Pipi: spend stars on an accessory, Pipi wears it across th
   assert.equal(await b.eval("document.querySelector('.sh-art svg').dataset.wear"), undefined, "taken off");
 });
 
-await scenario("Pasang Playora: install card on landing, hub & settings; steps shown when the browser has no prompt; hub card can be dismissed", async (b) => {
+await scenario("Pasang Ilmora: install card on landing, hub & settings; steps shown when the browser has no prompt; hub card can be dismissed", async (b) => {
   await b.goto(URL_);
   await b.waitFor(".lp-install [data-install]");
   await b.click(".lp-install [data-install]");
   await b.waitFor(".modal .install-steps");
-  assert.match(await b.text(".modal"), /Pasang Playora[\s\S]*skrin utama/i);
+  assert.match(await b.text(".modal"), /Pasang Ilmora[\s\S]*skrin utama/i);
   await b.click(".modal [data-close]");
   assert.equal(await b.exists(".modal"), false);
   await guest(b);

@@ -9,7 +9,7 @@ const CANDIDATES = [process.env.CHROME_PATH, "/opt/pw-browsers/chromium-1194/chr
 export const chromePath = () => CANDIDATES.find((p) => existsSync(p));
 
 export async function launch({ width = 412, height = 900, port = 9400 + Math.floor(Math.random() * 500), mobile = width < 600 } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "playora-e2e-"));
+  const dir = mkdtempSync(join(tmpdir(), "ilmora-e2e-"));
   if (!chromePath()) throw new Error("Chrome/Chromium not found — set CHROME_PATH");
   // cold starts on shared CI runners can take well over 10 s: wait up to ~30 s, then retry once on a fresh port
   let proc, targets = [];

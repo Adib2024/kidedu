@@ -21,7 +21,7 @@ export const TIPS = [
       S("Buat ia seronok", ["Guna suara berbeza untuk setiap watak.", "Biar anak pilih buku, walaupun buku yang sama setiap malam.", "Berhenti sebelum anak bosan — tamatkan dengan rasa ingin tahu."]),
       S("Bila anak mula membaca sendiri", ["Gilir-gilir membaca: anda satu muka, anak satu ayat.", "Tunjuk perkataan dengan jari semasa membaca.", "Puji usaha membunyikan perkataan, bukan hanya ketepatan."]),
     ],
-    action: "Malam ini, baca satu buku cerita Playora bersama anak dan tanya tiga soalan tentang gambar.",
+    action: "Malam ini, baca satu buku cerita Ilmora bersama anak dan tanya tiga soalan tentang gambar.",
   },
   {
     id: "puji-usaha", title: "Puji Usaha, Bukan Bakat", emoji: "🌱", color: "#dcfce7",
@@ -29,7 +29,7 @@ export const TIPS = [
     sections: [
       S("Bandingkan", ["Kurang membantu: 'Pandainya kamu!'", "Lebih membantu: 'Kamu cuba tiga kali sampai dapat — hebat usaha kamu!'", "Pujian khusus lebih bermakna daripada pujian umum."]),
       S("Bila anak gagal", ["Normalkan kesilapan: 'Otak kita membesar bila kita cuba benda susah.'", "Tambah perkataan 'belum': 'Kamu belum hafal sifir 7 — jom cuba lagi esok.'", "Kongsi kesilapan anda sendiri dan apa yang anda belajar."]),
-      S("Bintang & pelekat dalam Playora", ["Gunakan bintang sebagai titik mula perbualan, bukan ukuran nilai diri anak.", "Raikan percubaan semula, bukan hanya tiga bintang."]),
+      S("Bintang & pelekat dalam Ilmora", ["Gunakan bintang sebagai titik mula perbualan, bukan ukuran nilai diri anak.", "Raikan percubaan semula, bukan hanya tiga bintang."]),
     ],
     action: "Hari ini, gantikan sekurang-kurangnya tiga pujian 'pandai' dengan pujian tentang usaha atau strategi anak.",
   },
@@ -41,7 +41,7 @@ export const TIPS = [
       S("Rutin 20–30 minit sebelum tidur", ["Mandi atau cuci muka, gosok gigi, pakai baju tidur.", "Baca buku atau berbual tentang perkara baik hari ini.", "Lampu malap dan suasana tenang — tiada skrin."]),
       S("Konsisten adalah kunci", ["Waktu tidur & bangun yang hampir sama setiap hari, termasuk hujung minggu.", "Guna carta rutin bergambar supaya anak tahu langkah seterusnya."]),
     ],
-    action: "Gunakan 'Rutin Anak' dalam Planner Playora untuk menyusun rutin malam bersama anak.",
+    action: "Gunakan 'Rutin Anak' dalam Planner Ilmora untuk menyusun rutin malam bersama anak.",
   },
   {
     id: "tantrum", title: "Menangani Tantrum dengan Tenang", emoji: "🌋", color: "#fee2e2",

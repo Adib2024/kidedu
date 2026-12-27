@@ -108,7 +108,7 @@ async function render() {
     notFound($("#bare"), store.user ? "#/app" : "#/", store.user ? "Ke laman app" : "Laman utama");
     app.insertAdjacentHTML("beforeend", fabHtml("low"));
     revealFab(app);
-    document.title = "Halaman tidak dijumpai · Playora";
+    document.title = "Halaman tidak dijumpai · Ilmora";
     return;
   }
   const m = path.match(route.re);
@@ -139,16 +139,16 @@ async function render() {
   // feedback button: parents & visitors only — never inside Kids Mode
   if (!kids && !app.querySelector("[data-fb]")) app.insertAdjacentHTML("beforeend", fabHtml(route.meta.shell === false ? "low" : ""));
   revealFab(app);
-  if (needGate) { parentGate(mount); document.title = "Untuk ibu bapa · Playora"; return; }
+  if (needGate) { parentGate(mount); document.title = "Untuk ibu bapa · Ilmora"; return; }
   if (route.meta.parent && store.user && store.children.length && gateEnabled()) markParent(); // sliding window while the parent keeps using these pages
   // optional daily screen-time limit (Kids Mode only; parents can always extend)
-  if (kids && !route.meta.parent && store.user && store.activeChild && remaining(store.activeChild.id) === 0) { restScreen(mount, store.activeChild); document.title = "Masa rehat · Playora"; return; }
+  if (kids && !route.meta.parent && store.user && store.activeChild && remaining(store.activeChild.id) === 0) { restScreen(mount, store.activeChild); document.title = "Masa rehat · Ilmora"; return; }
   mount.innerHTML = `<div class="loading" role="status"><div class="spin"></div>Memuatkan…</div>`;
   try {
     await Promise.all([applyOutfit(store.user ? store.activeChild : null), loadClips()]);
     cleanup = await route.fn(mount, params, query);
     const h1 = mount.querySelector("h1")?.textContent.trim();
-    document.title = h1 ? `${h1} · Playora` : "Playora — Belajar Sambil Bermain";
+    document.title = h1 ? `${h1} · Ilmora` : "Ilmora — Belajar Sambil Bermain";
   } catch (e) {
     console.error(e);
     mount.innerHTML = `<div class="wrap page"><div class="alert">Maaf, ada ralat: ${esc(e.message)}</div><p><a href="#/app">← Kembali ke laman utama</a></p></div>`;
@@ -185,7 +185,7 @@ function kidsShell(nav) {
   return `
   <header class="topbar kid-top no-print">
     <div class="wrap">
-      <a class="brand" href="#/app" aria-label="Playora — laman utama"><span class="logo">🐼</span><span class="txt">Playora</span></a>
+      <a class="brand" href="#/app" aria-label="Ilmora — laman utama"><span class="logo">🐼</span><span class="txt">Ilmora</span></a>
       <span class="spacer"></span>
       ${c ? `<a class="child-chip" href="#/saya" title="Profil saya"><span class="av">${esc(c.avatar || "🧒")}</span><span class="nm">${esc(c.name)}</span><span class="star-pill">⭐ ${stars}</span></a>` : ""}
       <a class="parent-btn" href="#/ibubapa" aria-label="Mod Ibu Bapa (perlu pengesahan dewasa)"><span aria-hidden="true">🔒</span><span class="lbl">Ibu Bapa</span></a>
@@ -203,7 +203,7 @@ function parentShell(nav) {
   return `
   <div class="pshell">
     <aside class="pside no-print" id="pside" aria-label="Navigasi ibu bapa">
-      <a class="brand" href="#/ibubapa"><span class="logo">🐼</span><span class="txt">Playora</span></a>
+      <a class="brand" href="#/ibubapa"><span class="logo">🐼</span><span class="txt">Ilmora</span></a>
       <span class="pmode">Mod Ibu Bapa</span>
       <nav class="pnav">${PARENT_NAV.map(([k, ic, label, href]) => `<a href="${href}"${cur(k)}><span class="ic" aria-hidden="true">${ic}</span>${label}</a>`).join("")}</nav>
       <div class="pside-foot">
@@ -868,7 +868,7 @@ function deleteAccountDialog() {
         closeGate();
         await store.deleteAccount();
         close();
-        toast("Akaun dan semua data telah dipadam. Terima kasih kerana mencuba Playora 💛", 3500);
+        toast("Akaun dan semua data telah dipadam. Terima kasih kerana mencuba Ilmora 💛", 3500);
         go("/");
       } catch (ex) { err.textContent = `Tidak dapat memadam akaun: ${ex.message}`; err.hidden = false; yes.disabled = false; }
     };
@@ -892,7 +892,7 @@ function settingsPage(el) {
     </div>
     <div class="card">
       <h3>Pasang sebagai App 📱</h3>
-      ${installMode() === "installed" ? `<p class="small">✅ Playora sudah dipasang di peranti ini.</p>` : installCard()}
+      ${installMode() === "installed" ? `<p class="small">✅ Ilmora sudah dipasang di peranti ini.</p>` : installCard()}
     </div>
     <div class="card" data-fbcard hidden>
       <h3>💬 Maklum balas pilot</h3>
@@ -903,7 +903,7 @@ function settingsPage(el) {
       <p class="small">Padam akaun ini bersama <b>semua</b> data: profil anak, bintang, kemajuan, planner & jurnal. Tindakan ini <b>tidak boleh dibatalkan</b>.</p>
       <button class="btn sm ghost danger-btn" data-delacct>Padam akaun saya…</button>
     </div>
-    <p class="small muted center"><a href="#/privasi">Polisi Privasi</a> · Playora · v2.1 · ${todayKey()}</p>
+    <p class="small muted center"><a href="#/privasi">Polisi Privasi</a> · Ilmora · v2.1 · ${todayKey()}</p>
   </div>`;
   el.querySelector("[data-sound]").onchange = (e) => setSound(e.target.checked);
   el.querySelector("[data-speak]").onchange = (e) => setAutoSpeak(e.target.checked);

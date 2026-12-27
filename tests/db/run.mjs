@@ -20,7 +20,7 @@ const bin = (n) => {
 
 let url = process.env.PGTEST_URL, dir;
 if (!url) {
-  dir = mkdtempSync(join(tmpdir(), "playora-pg-"));
+  dir = mkdtempSync(join(tmpdir(), "ilmora-pg-"));
   chmodSync(dir, 0o777);
   const port = 55000 + Math.floor(Math.random() * 1000);
   run(bin("initdb"), ["-D", join(dir, "data"), "-U", "postgres", "--auth=trust", "-E", "UTF8"]);

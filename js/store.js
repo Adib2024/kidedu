@@ -417,7 +417,7 @@ function forgetSeen(childId) {
 // =====================================================================
 // Public store (with in-memory cache + listeners)
 // =====================================================================
-// "Cuba Terus": in a Supabase build, a family can try Playora without signing up. The trial lives on this
+// "Cuba Terus": in a Supabase build, a family can try Ilmora without signing up. The trial lives on this
 // device only (demo backend) until they create an account and move it across (store.importTrial).
 const TRIAL = "ppl_trial";
 let be = CLOUD && ls.get(TRIAL) ? demo : CLOUD ? cloud : demo;

@@ -9,8 +9,8 @@ declare
   quiz4 jsonb := (select jsonb_agg(jsonb_build_object('q','q'||i,'a',case when i<4 then 'x' else 'y' end,'c','x')) from generate_series(0,9) i);
 begin
   insert into auth.users (id, email, aud, role, raw_user_meta_data) values
-    (a, 'itest-a@playora.test', 'authenticated', 'authenticated', '{"name":"Ujian A"}'),
-    (b, 'itest-b@playora.test', 'authenticated', 'authenticated', '{}');
+    (a, 'itest-a@ilmora.test', 'authenticated', 'authenticated', '{"name":"Ujian A"}'),
+    (b, 'itest-b@ilmora.test', 'authenticated', 'authenticated', '{}');
   out := out || 'profile trigger: ' || coalesce((select display_name from public.profiles where id = a), 'MISSING') || E'\n';
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';

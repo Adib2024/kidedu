@@ -7,7 +7,7 @@ export function privacyPage(el) {
   const back = store.user ? "#/tetapan" : "#/";
   el.innerHTML = `
   <header class="topbar"><div class="wrap">
-    <a class="brand" href="#/" aria-label="Playora"><span class="logo">🐼</span><span class="txt">Playora</span></a><span class="spacer"></span>
+    <a class="brand" href="#/" aria-label="Ilmora"><span class="logo">🐼</span><span class="txt">Ilmora</span></a><span class="spacer"></span>
     <a class="btn sm ghost" href="${back}">← Kembali</a>
   </div></header>
   <main class="wrap page article privacy">
@@ -35,7 +35,7 @@ export function privacyPage(el) {
     <h2>3. Siapa boleh melihat data</h2>
     <ul>
       <li>Hanya akaun ibu/bapa yang mencipta data. Ini dikuatkuasakan oleh pangkalan data (Row Level Security), bukan hanya oleh app.</li>
-      <li>Pentadbir kandungan Playora hanya boleh mengurus senarai aktiviti — mereka tidak mempunyai akses melalui app kepada data keluarga.</li>
+      <li>Pentadbir kandungan Ilmora hanya boleh mengurus senarai aktiviti — mereka tidak mempunyai akses melalui app kepada data keluarga.</li>
       <li>Pengendali teknikal pangkalan data boleh mengakses pelayan untuk penyelenggaraan & keselamatan sahaja.</li>
     </ul>
 
