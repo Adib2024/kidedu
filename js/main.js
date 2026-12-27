@@ -5,6 +5,7 @@ import { autoSpeakOn, setAutoSpeak } from "./engine.js";
 import { SECTIONS, sectionProgress, searchTopics } from "./sections.js";
 import { levelInfo, levelTitle, dailyMissions, weeklyProgress, recommendations, weakSpots, familyOf, streak } from "./progression.js";
 import { mascot } from "./mascot.js";
+import { islandMap, buddy, buddyFor } from "./art.js";
 import { installCard, bindInstall, installMode } from "./install.js";
 import { loadClips } from "./voice.js";
 import { SLOTS, ITEMS, itemById, loadShop, balance, buyItem, toggleWear, applyOutfit, outfitLayers } from "./shop.js";
@@ -372,8 +373,20 @@ function hubPage(el) {
   const greet = hour < 12 ? "Selamat pagi" : hour < 15 ? "Selamat tengah hari" : hour < 19 ? "Selamat petang" : "Selamat malam";
   const cats = GAME_CATS.filter(([k]) => k !== "semua" && GAMES.some((g) => g.cat === k));
   const CAT_TINT = { prasekolah: "#ffe9f3", minda: "#ede9fe", arcade: "#fff4d6", kreatif: "#ffedd5", matematik: "#e0f2fe", bahasa: "#dcfce7", dunia: "#e0f7f4" };
+  const g = gradeOf(c), yr = g || 1;
+  const gStars = (pred) => GAMES.filter(pred).reduce((n, x) => n + gameStatus(x).s, 0);
+  const subj = (id) => subjectProgress(id, yr).stars;
+  const isles = [
+    { key: "nombor", label: "Pulau Nombor", sub: g ? `Matematik ${gradeLabel(g)}` : "Games nombor", href: g ? `#/sekolah?t=${g}&s=mat` : "#/games?cat=matematik", stars: g ? subj("mat") : gStars((x) => x.cat === "matematik") },
+    { key: "kata", label: "Pulau Kata", sub: g ? "Bahasa Melayu & English" : "Huruf & perkataan", href: g ? `#/sekolah?t=${g}&s=bm` : "#/games?cat=bahasa", stars: g ? subj("bm") + subj("en") : gStars((x) => x.cat === "bahasa") },
+    { key: "cerita", label: "Pulau Cerita", sub: "Buku cerita bersuara", href: "#/buku", stars: sectionProgress(SECTIONS.find((x) => x.key === "buku"), c.id) },
+    { key: "kuiz", label: "Arena Kuiz", sub: "Cabaran harian", href: g ? "#/sekolah/harian" : "#/sekolah", stars: null },
+    { key: "main", label: "Pulau Permainan", sub: "Semua games", href: "#/games", stars: gStars(() => true) },
+    { key: "sains", label: "Pulau Sains", sub: g ? `Sains ${gradeLabel(g)}` : "Sains & dunia", href: g ? `#/sekolah?t=${g}&s=sai` : "#/games?cat=dunia", stars: g ? subj("sai") : gStars((x) => x.cat === "dunia") },
+  ];
   el.innerHTML = `<div class="wrap page stack home">
     <section class="hello">
+      <div class="hello-art" aria-hidden="true">${buddy(buddyFor(c), 86)}${mascot("cheer", 78, "bob")}</div>
       <a class="hello-av" href="#/saya" title="Profil saya" aria-label="Profil saya">${esc(c.avatar || "🐼")}</a>
       <div class="hello-main">
         <p class="hello-greet">${greet} 👋</p>
@@ -387,6 +400,8 @@ function hubPage(el) {
       </div>
       <div class="hello-next"><span>🎁 <b>${toNext}</b> ⭐ lagi untuk pelekat baharu</span><div class="progress gift" aria-hidden="true"><i style="width:${Math.round(((STARS_PER_STICKER - toNext) / STARS_PER_STICKER) * 100)}%"></i></div></div>
     </section>
+    <div class="map-head"><h2>🧭 Jom jelajah, ${esc(c.name)}!</h2><span>Pilih pulau untuk mula</span></div>
+    ${islandMap(isles)}
     ${trialMoveCard()}
     ${!installHidden() ? installCard().replace('data-install-card>', 'data-install-card><button class="install-x" data-install-x aria-label="Tutup">✕</button>') : ""}
     <div data-onb></div>

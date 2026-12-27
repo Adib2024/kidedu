@@ -1589,3 +1589,72 @@ body.focus .page { padding-bottom: 40px; }
 .pgrid > .pcard, .kpis + .pgrid { margin-top: 0; }
 .pgrid { margin-top: 0; }
 .pwrap > .install-p { margin-top: 16px; }
+
+/* =====================================================================
+   v3.1 — "Langit & Laut" Kids Mode theme + island map + illustrated buddy
+   ===================================================================== */
+body.mode-kids { --k-bg: #f0f9ff; --k-line: #dbeafe; --k-accent: #0369a1; --k-accent-2: #0284c7; --k-go: #f97316; background: var(--k-bg); }
+body.mode-kids a { color: #0369a1; }
+body.mode-kids .btn { --bg: #0284c7; --edge: #075985; }
+body.mode-kids .btn.sun { --bg: var(--sun); --fg: var(--ink); --edge: #d9a400; }
+body.mode-kids .btn.ghost { --bg: #fff; --fg: var(--ink); --edge: #bfdbfe; border-color: #bfdbfe; }
+body.mode-kids a.btn { color: var(--fg); }
+body.mode-kids .brand .txt { background: linear-gradient(90deg, #0369a1, #0ea5e9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body.mode-kids .brand .logo { background: #e0f2fe; }
+body.mode-kids .kidnav a.on { color: #0369a1; }
+body.mode-kids .kidnav a.on .ic { background: #e0f2fe; }
+body.mode-kids .section-h a { color: #0369a1; }
+body.mode-kids .chip.on { background: #0284c7; border-color: #0284c7; }
+body.mode-kids .gplay { background: #f97316; box-shadow: 0 3px 0 #c2410c; }
+body.mode-kids .gtile:active .gplay { box-shadow: 0 1px 0 #c2410c; }
+body.mode-kids .gstate.new { background: #0284c7; }
+body.mode-kids .gstate.done { background: #16a34a; }
+body.mode-kids .gtile .gbar i { background: #16a34a; }
+body.mode-kids .resume .go { background: #f97316; }
+body.mode-kids .hb-eyebrow, body.mode-kids .k-eyebrow { color: #0369a1; }
+body.mode-kids .hero-band { background: #e0f2fe; }
+body.mode-kids .progress > i { background: linear-gradient(90deg, #38bdf8, #22c55e); }
+body.mode-kids .player.on { border-color: #0284c7; background: #e0f2fe; }
+body.mode-kids :focus-visible { outline-color: #f97316; }
+
+/* greeting: sky card with the buddy and Pipi */
+.hello { background: radial-gradient(circle at 92% 0%, rgba(255,255,255,.8) 0 80px, transparent 81px), linear-gradient(180deg, #bae6fd 0%, #e0f2fe 70%, #f0f9ff 100%); border-color: #bfdbfe; }
+.hello .progress > i { background: linear-gradient(90deg, #38bdf8, #0284c7); }
+.hello-next b { color: #c2410c; }
+.hello-art { display: none; }
+.hello-art .buddy, .hello-art .mascot { display: block; }
+@media (min-width: 1024px) {
+  .hello { grid-template-columns: auto 1fr minmax(250px, 320px) auto; padding-right: 20px; }
+  .hello-stats { grid-column: 3; }
+  .hello-next { grid-column: 2 / 4; }
+  .hello-art { display: flex; align-items: flex-end; grid-column: 4; grid-row: 1 / span 2; margin: -8px 0 -14px; }
+  .hello-art .mascot { margin-left: -18px; }
+}
+
+/* island map */
+.map-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.map-head h2 { margin: 0; font-size: clamp(1.25rem, 4.5vw, 1.6rem); }
+.map-head span { color: var(--ink-2); font-weight: 700; font-size: .92rem; }
+.island-map { border-radius: 28px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 1px 2px rgba(30,58,95,.08), 0 16px 36px -20px rgba(3,105,161,.6); background: #38bdf8; }
+.stack > .island-map { margin-top: 10px; }
+.imap { display: block; width: 100%; height: auto; }
+.imap.wide { display: none; }
+@media (min-width: 640px) { .imap.wide { display: block; } .imap.tall { display: none; } }
+.imap .glyph { font: 800 17px var(--font-head); fill: #fff; text-anchor: middle; paint-order: stroke; stroke: #1e3a5f; stroke-width: 3px; }
+.imap .glyph.sm { font-size: 15px; } .imap .glyph.xs { font-size: 10px; stroke-width: 0; fill: #1e3a5f; }
+.imap .lbl { font: 800 17px var(--font-head); fill: #1e3a5f; text-anchor: middle; }
+.imap .star-n { font: 800 12px var(--font-body); fill: #1e3a5f; text-anchor: middle; }
+.imap .wave { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 2.5; stroke-linecap: round; animation: wave 4s ease-in-out infinite; animation-delay: var(--d); }
+.imap .route { fill: none; stroke: rgba(255,255,255,.7); stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; }
+.imap .cloud { animation: drift 18s ease-in-out infinite alternate; animation-delay: var(--d); }
+.isle { cursor: pointer; outline: none; }
+.isle-bob { animation: isle-bob 4.5s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; }
+.isle:hover .isle-bob, .isle:focus-visible .isle-bob { animation-play-state: paused; transform: translateY(-8px) scale(1.04); transition: transform .2s; }
+.isle:focus-visible .isle-label rect, .isle:hover .isle-label rect { fill: #fff7ed; stroke: #f97316; stroke-width: 3.5; }
+.isle:active .isle-bob { transform: scale(.96); }
+@keyframes isle-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes wave { 0%, 100% { transform: translateX(0); opacity: .5; } 50% { transform: translateX(10px); opacity: 1; } }
+@keyframes drift { to { transform: translateX(60px); } }
+@media (prefers-reduced-motion: reduce) { .isle-bob, .imap .wave, .imap .cloud { animation: none !important; } }
+.imap .boat-bob { animation: isle-bob 3s ease-in-out infinite; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .imap .boat-bob { animation: none !important; } }

@@ -992,6 +992,12 @@ await scenario("Kids Mode nav, locked Parent Mode with real metrics, focus while
   await guest(b);
   assert.deepEqual(await b.eval("[...document.querySelectorAll('.kidnav a')].map(a=>a.textContent.trim())"), ["🏠Utama", "🎮Main", "🎒Belajar", "🏆Ganjaran", "😊Saya"]);
   assert.equal(await b.exists(".kidnav a[href='#/zon-ibu']"), false, "parent areas are not in the kids nav");
+  // island map: six labelled islands, each a real link
+  assert.equal(await b.eval("document.querySelectorAll('.imap.tall .isle').length"), 6);
+  assert.equal(await b.eval("[...document.querySelectorAll('.imap.tall .isle')].every(a => a.getAttribute('aria-label') && a.getAttribute('href').startsWith('#/'))"), true);
+  await b.eval("document.querySelector('.imap.tall .isle[href=\"#/games\"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))");
+  await b.wait(400);
+  assert.equal(await b.eval("location.hash"), "#/games");
   await b.click(".kidnav a[href='#/saya']");
   await b.waitFor(".me-hero");
   // parent mode is behind the adult question

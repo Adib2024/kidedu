@@ -35,7 +35,7 @@ Juga: **Cuba Terus** tanpa daftar (data dalam peranti; *Simpan ke akaun* meminda
 
 ## Dua mod: Anak & Ibu Bapa
 
-- **Mod Anak** — navigasi besar *Utama · Main · Belajar · Ganjaran · Saya* (bar bawah di telefon/tablet, rel sisi di desktop). Navigasi disembunyikan semasa bermain (mod fokus). Tiada pautan luar, iklan atau pembelian.
+- **Mod Anak** — tema langit & laut; laman utama bermula dengan **Peta Pulau** (Pulau Nombor, Kata, Cerita, Arena Kuiz, Permainan, Sains) dilukis dalam SVG (`js/art.js`) bersama Pipi Panda & watak kawan. Navigasi besar *Utama · Main · Belajar · Ganjaran · Saya* (bar bawah di telefon/tablet, rel sisi di desktop). Navigasi disembunyikan semasa bermain (mod fokus). Tiada pautan luar, iklan atau pembelian.
 - **Mod Ibu Bapa** (`#/ibubapa`, butang 🔒 Ibu Bapa) — di belakang soalan dewasa; papan pemuka neutral dengan sidebar (menu lipat di telefon): Ringkasan, Laporan (mingguan/bulanan + CSV), Profil Anak, Kawalan, Zon Ibu, Akaun.
 - Semua angka papan pemuka dikira daripada percubaan & kemajuan yang benar-benar direkod (`js/analytics.js`); masa belajar hanya daripada aktiviti yang mempunyai tempoh.
 - **Had masa skrin** (`js/screentime.js`) — pilihan, mati secara lalai, per anak, dikira pada peranti ini sahaja; amaran 5 minit sebelum tamat, skrin rehat, ibu bapa boleh tambah 15 minit selepas pengesahan.
