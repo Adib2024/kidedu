@@ -288,9 +288,21 @@ const cloud = {
     });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(msErr(j.msg || j.message)); }
   },
-  /** Email links (confirm signup / recovery) land with tokens in the URL hash. */
+  /** Sign-in providers switched on in Supabase (Authentication → Providers), e.g. { google: true }. */
+  async providers() {
+    try {
+      const r = await fetch(`${SB}/auth/v1/settings`, { headers: { apikey: CFG.SUPABASE_ANON_KEY } });
+      return r.ok ? (await r.json()).external || {} : {};
+    } catch { return {}; }
+  },
+  /** Supabase sends the browser to Google and back here with the session in the URL hash. */
+  oauthUrl(provider) {
+    return `${SB}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`;
+  },
+  /** Email links (confirm signup / recovery) and Google sign-in land with tokens in the URL hash. */
   async consumeRedirect() {
     const h = location.hash.slice(1);
+    if (/(^|&)error_description=/.test(h) && !h.startsWith("/")) return "error";
     if (!h.includes("access_token=")) return null;
     const p = new URLSearchParams(h);
     const s = { access_token: p.get("access_token"), refresh_token: p.get("refresh_token"), expires_in: Number(p.get("expires_in") || 3600) };
@@ -298,7 +310,7 @@ const cloud = {
     if (!r.ok) return null;
     s.user = await r.json();
     this._store(s);
-    return p.get("type");
+    return p.get("type") || "oauth";
   },
   async updatePassword(password) {
     const t = await this._token();
@@ -568,8 +580,11 @@ export const store = {
     try {
       if (CLOUD) {
         const type = await cloud.consumeRedirect().catch(() => null);
-        if (type) this._leaveTrial(); // e-mail link confirmed an account: the trial (if any) waits to be imported
-        if (type) history.replaceState(null, "", location.pathname + (type === "recovery" ? "#/kata-laluan-baru" : "#/app"));
+        if (type === "error") {
+          history.replaceState(null, "", location.pathname + "#/masuk");
+          toastLater("Log masuk tidak selesai. Cuba lagi atau guna emel & kata laluan.");
+        } else if (type) this._leaveTrial(); // e-mail link confirmed an account: the trial (if any) waits to be imported
+        if (type && type !== "error") history.replaceState(null, "", location.pathname + (type === "recovery" ? "#/kata-laluan-baru" : "#/app"));
       }
       if (CLOUD) await this.loadCatalog();
       this.user = await be.session();
@@ -644,6 +659,9 @@ export const store = {
     this.emit();
     return this.user;
   },
+  // ----- Google sign-in (Supabase provider; shown only when switched on in the dashboard) -----
+  async googleEnabled() { return CLOUD && be !== device && (await cloud.providers()).google === true; },
+  googleUrl() { return cloud.oauthUrl("google"); },
   deviceInfo() { return be === device ? ls.get(DEV) : null; },
   // parent side (signed-in parent, cloud)
   createLinkCode() { return cloud._rest("rpc/create_link_code", { method: "POST", body: {} }); },

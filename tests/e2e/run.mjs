@@ -600,6 +600,27 @@ await scenario("child devices: Kod Keluarga connects a kids-only device; family 
   assert.equal(await b.eval("import('/js/store.js').then(m => m.store.children.length)"), 1, "PIN device sees only that child");
 }, { allow: /status of (400|401|403) .*rpc\/(device_|set_child_pin)/ });
 
+await scenario("Google sign-in: button only when enabled in Supabase; returns signed in; cancel explains", async (b) => {
+  sb.google = false;
+  await b.goto(CLOUD + "#/masuk"); await b.wait(700);
+  assert.equal(await b.exists(".google-btn"), false, "hidden while the provider is off");
+  sb.google = true;
+  await b.goto("about:blank"); await b.goto(CLOUD + "#/daftar"); await b.wait(700);
+  await b.waitFor(".google-btn");
+  assert.match(await b.eval("document.querySelector('.google-btn').href"), /\/auth\/v1\/authorize\?provider=google&redirect_to=/);
+  sb.googleDeny = true;
+  await b.click(".google-btn"); await b.wait(1500);
+  assert.equal(await b.eval("location.hash"), "#/masuk");
+  assert.match(await b.text("#toast"), /Log masuk tidak selesai/);
+  sb.googleDeny = false;
+  await b.waitFor(".google-btn");
+  await b.click(".google-btn"); await b.wait(1800);
+  assert.doesNotMatch(await b.eval("location.hash"), /access_token/, "tokens removed from the address bar");
+  assert.match(await b.eval("location.hash"), /#\/anak/, "new Google parent goes on to add a child");
+  assert.equal(await b.eval("import('/js/store.js').then(m => m.store.user.name)"), "Ibu Google");
+  sb.google = false;
+}, { allow: /status of 401 .*auth\/v1\/user/ });
+
 await scenario("cloud mode: expired session sends the user to login (no silent failures)", async (b) => {
   await b.goto(CLOUD + "#/daftar");
   await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.name.value='Sesi'; f.email.value='sesi@e2e.my'; f.password.value='rahsia123'; f.requestSubmit();})()`);

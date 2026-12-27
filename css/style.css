@@ -1797,3 +1797,9 @@ body.focus[data-isle] #view { position: relative; z-index: 1; }
 .dev-ic { font-size: 1.4rem; }
 .device-card .btn { margin-top: 4px; }
 .device-only h1 { margin: 8px 0; }
+
+/* ---------- v3.7 Google sign-in ---------- */
+.google-btn { background: #fff; color: #1f1f1f; border: 1.5px solid #dadce0; box-shadow: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; }
+.google-btn:hover { background: #f8fafd; }
+.or-line { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; color: var(--muted, #6b7280); font-size: .85rem; }
+.or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: #e5e7eb; }

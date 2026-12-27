@@ -18,6 +18,8 @@ export function privacyPage(el) {
     <h2>1. Data yang kami simpan</h2>
     <ul>
       <li><b>Akaun ibu/bapa:</b> nama, emel dan kata laluan. Kata laluan diurus oleh sistem pengesahan (Supabase Auth) dan tidak boleh dibaca oleh sesiapa.</li>
+      <li><b>Log masuk dengan Google (pilihan):</b> kami hanya menerima nama dan emel akaun Google anda. Kami tidak mendapat kata laluan Google, kenalan, Gmail atau fail anda.</li>
+      <li><b>Peranti anak:</b> telefon/tablet yang disambung dengan Kod Keluarga atau PIN hanya menyimpan token rawak dan nama peranti yang anda pilih; PIN disimpan dalam bentuk hash.</li>
       <li><b>Profil anak:</b> nama panggilan, umur (pilihan) dan avatar. Kami <b>tidak</b> meminta nama penuh, tarikh lahir, sekolah, gambar atau lokasi anak.</li>
       <li><b>Kemajuan pembelajaran:</b> aktiviti yang dicuba, markah, bintang, XP, masa diambil dan jawapan kuiz (untuk mengira markah dengan adil & menunjukkan titik lemah dalam laporan).</li>
       <li><b>Data Zon Ibu & Planner:</b> apa yang anda tulis dalam jurnal, planner, matlamat dan semakan kesejahteraan. Ini mungkin peribadi — ia hanya boleh dibaca oleh akaun anda.</li>

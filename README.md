@@ -82,6 +82,16 @@ Tanpa konfigurasi, app berjalan dalam **Mod Demo**: akaun & data disimpan dalam 
 
 **Bagaimana kemajuan dilindungi:** klien tidak boleh menulis jadual `progress`/`learning_attempts` secara terus. Setiap keputusan dihantar ke `record_attempt()` yang menyemak pemilikan anak, aktiviti diterbitkan, tahap sah, had skor, **mengira semula skor daripada log jawapan**, mengira bintang & XP sendiri (XP hanya untuk bintang *baharu*; 5 XP penyertaan untuk 30 percubaan pertama sehari) dan mengehadkan kadar (5 s / aktiviti, 40 percubaan / 10 minit). Had: aktiviti surih/mewarna dinilai di peranti (kanvas), jadi bintangnya (0–3) diterima seadanya dalam had tersebut.
 
+## Log masuk dengan Google (pilihan, percuma)
+
+Butang **Teruskan dengan Google** (Log Masuk & Daftar) muncul sendiri apabila penyedia Google dihidupkan di Supabase (`/auth/v1/settings`); tiada perubahan kod diperlukan.
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → projek baharu `ilmora` (tiada Billing diperlukan).
+2. *Google Auth Platform / OAuth consent screen* → **External** → nama app `Ilmora`, emel sokongan, logo (pilihan) → *Publish app*.
+3. *Clients / Credentials → Create OAuth client ID* → **Web application** → *Authorized redirect URIs*: `https://menmgnescedqpqomdzrq.supabase.co/auth/v1/callback`.
+4. Salin **Client ID** & **Client secret** → Supabase → *Authentication → Sign In / Providers → Google* → hidupkan, tampal, *Save*. (Secret hanya disimpan dalam Supabase — jangan letak dalam repo.)
+5. Supabase → *Authentication → URL Configuration* → *Redirect URLs*: `https://adib2024.github.io/kidedu/` dan `https://ilmora-my.pages.dev/`.
+
 ## Deploy (GitHub Pages)
 
 Workflow `.github/workflows/deploy.yml` menjalankan semakan + ujian unit + ujian pangkalan data, kemudian membina `_site` (`scripts/build-site.mjs`) dan deploy.

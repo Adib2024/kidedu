@@ -299,9 +299,17 @@ async function runTrialImport(box) {
   toast(`💾 ${r.children} profil anak dipindahkan${r.imported ? ` · ${r.imported} aktiviti` : ""} 🎉`);
   return r;
 }
+const GOOGLE_G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+/** "Teruskan dengan Google" — appears only when the Google provider is switched on in Supabase. */
+async function googleButton(el) {
+  const slot = el.querySelector("[data-google]");
+  if (!slot || !(await store.googleEnabled())) return;
+  slot.innerHTML = `<a class="btn block google-btn" href="${esc(store.googleUrl())}">${GOOGLE_G}<span>Teruskan dengan Google</span></a><div class="or-line"><span>atau guna emel</span></div>`;
+}
 function loginPage(el, _p, query) {
   el.innerHTML = authFrame(`
     <h2>Log Masuk</h2>
+    <div data-google></div>
     <form data-f novalidate>
       <label class="f"><span>Emel</span><input class="input" type="email" name="email" autocomplete="email" required></label>
       <label class="f"><span>Kata laluan</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
@@ -310,6 +318,7 @@ function loginPage(el, _p, query) {
     </form>
     <p class="center" style="margin-top:14px">Belum ada akaun? <a href="#/daftar${query.next ? "?next=" + encodeURIComponent(query.next) : ""}">Daftar percuma</a><br><a href="#/lupa" class="small">Lupa kata laluan?</a></p>
     ${store.mode === "cloud" ? `<a class="btn block ghost kid-login-link" href="#/masuk-anak">🧒 Saya anak — masuk dengan Kod Keluarga / PIN</a>` : ""}`);
+  googleButton(el);
   formHandler(el, async (d) => {
     await store.signIn(d);
     go(store.trialOnDevice() ? "/app" : safeNext(query.next)); // the hub offers to move the trial
@@ -371,6 +380,7 @@ function deviceOnly(el, noKids) {
 function signupPage(el, _p, query) {
   el.innerHTML = authFrame(`
     <h2>Daftar Akaun Ibu/Bapa</h2>
+    <div data-google></div>
     <form data-f novalidate>
       <label class="f"><span>Nama anda</span><input class="input" name="name" autocomplete="name" required maxlength="60"></label>
       <label class="f"><span>Emel</span><input class="input" type="email" name="email" autocomplete="email" required></label>
@@ -380,6 +390,7 @@ function signupPage(el, _p, query) {
       <p class="small muted center" style="margin:10px 0 0">Dengan mendaftar, anda bersetuju dengan <a href="#/privasi">Polisi Privasi</a> kami.</p>
     </form>
     <p class="center" style="margin-top:14px">Sudah ada akaun? <a href="#/masuk">Log masuk</a></p>`);
+  googleButton(el);
   formHandler(el, async (d) => {
     if (!d.name.trim()) throw new Error("Sila isi nama anda.");
     if (!/^\S+@\S+\.\S+$/.test(d.email)) throw new Error("Format emel tidak sah.");

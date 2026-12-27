@@ -67,6 +67,17 @@ export function mockSupabase(port, { catalog = [] } = {}) {
     if (req.method === "OPTIONS") return out(204);
     const u = new URL(req.url, "http://x");
     const body = await new Promise((r) => { let d = ""; req.on("data", (c) => (d += c)); req.on("end", () => r(d ? JSON.parse(d) : null)); });
+    // Google sign-in: a browser navigation (no apikey header), like Supabase's /authorize → Google → callback
+    if (u.pathname === "/auth/v1/authorize" && u.searchParams.get("provider") === "google") {
+      const back = u.searchParams.get("redirect_to");
+      if (srv.googleDeny) { res.writeHead(302, { Location: `${back}#error=access_denied&error_description=User+cancelled` }); return res.end(); }
+      const email = srv.googleEmail || "google@e2e.my";
+      let e = DB.users.get(email);
+      if (!e) { e = { pw: null, user: { id: randomUUID(), email, user_metadata: { name: "Ibu Google", full_name: "Ibu Google" } } }; DB.users.set(email, e); }
+      const t = randomUUID(); TOK.set(t, e.user.id);
+      res.writeHead(302, { Location: `${back}#access_token=${t}&refresh_token=r-${t}&expires_in=3600&token_type=bearer&provider_token=x` });
+      return res.end();
+    }
     if (req.headers.apikey !== "anon-test") return out(401, { message: "bad apikey" });
     const issue = (user) => { const t = randomUUID(); TOK.set(t, user.id); return { access_token: t, refresh_token: "r-" + t, expires_in: 3600, user }; };
     if (u.pathname === "/auth/v1/signup") {
@@ -82,6 +93,12 @@ export function mockSupabase(port, { catalog = [] } = {}) {
       return out(200, issue(e.user));
     }
     if (u.pathname === "/auth/v1/logout") return out(204);
+    if (u.pathname === "/auth/v1/settings") return out(200, { external: { email: true, google: !!srv.google } });
+    if (u.pathname === "/auth/v1/user" && req.method === "GET") {
+      const id = TOK.get((req.headers.authorization || "").replace("Bearer ", ""));
+      const e = [...DB.users.values()].find((x) => x.user.id === id);
+      return e ? out(200, e.user) : out(401, { msg: "invalid JWT" });
+    }
     if (u.pathname === "/rest/v1/feedback" && req.method === "POST") { DB.feedback.push(body); return out(201); }
     // ---- child devices: mirrors migrations 0011/0012 (anon, token-checked) ----
     const DEVKEY = /^(review|shop|gallery):[0-9a-f-]{36}$/;
