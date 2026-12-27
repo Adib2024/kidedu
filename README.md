@@ -33,6 +33,13 @@ Topik baharu: tambah penjana dalam `js/school/gen-*.js`, kemudian `node scripts/
 
 Juga: **Cuba Terus** tanpa daftar (data dalam peranti; *Simpan ke akaun* memindahkannya), butang **Pasang Playora** (PWA), akaun ibu/bapa, **berbilang profil anak**, bintang → 30 pelekat + 10 lencana, laporan kemajuan (boleh cetak), tetapan bunyi/suara, mod luar talian (service worker).
 
+## Dua mod: Anak & Ibu Bapa
+
+- **Mod Anak** — navigasi besar *Utama · Main · Belajar · Ganjaran · Saya* (bar bawah di telefon/tablet, rel sisi di desktop). Navigasi disembunyikan semasa bermain (mod fokus). Tiada pautan luar, iklan atau pembelian.
+- **Mod Ibu Bapa** (`#/ibubapa`, butang 🔒 Ibu Bapa) — di belakang soalan dewasa; papan pemuka neutral dengan sidebar (menu lipat di telefon): Ringkasan, Laporan (mingguan/bulanan + CSV), Profil Anak, Kawalan, Zon Ibu, Akaun.
+- Semua angka papan pemuka dikira daripada percubaan & kemajuan yang benar-benar direkod (`js/analytics.js`); masa belajar hanya daripada aktiviti yang mempunyai tempoh.
+- **Had masa skrin** (`js/screentime.js`) — pilihan, mati secara lalai, per anak, dikira pada peranti ini sahaja; amaran 5 minit sebelum tamat, skrin rehat, ibu bapa boleh tambah 15 minit selepas pengesahan.
+
 ## Jalankan secara lokal
 
 ```bash
@@ -125,6 +132,11 @@ js/store.js              — lapisan data: Mod Demo (localStorage) / Supabase RE
 js/engine.js             — enjin kuiz, keputusan, memory, objek tersembunyi
 js/data/*                — kosa kata, penjana soalan, games (games.js + games-more.js), peta, buku, gambar, tips
 js/arcade.js             — enjin games interaktif: labirin, sudoku, balon pantas, ikut rentak, puzzle gelongsor
+js/pages/kids.js         — Mod Anak: Perjalanan Belajar & profil "Saya"
+js/pages/parent.js       — Mod Ibu Bapa: Ringkasan & Kawalan
+js/analytics.js          — metrik ibu bapa (fungsi tulen atas data sebenar)
+js/screentime.js         — had masa skrin pilihan (peranti ini)
+js/labels.js, js/badges.js — nama aktiviti & lencana dikongsi
 scripts/poster.mjs       — jana poster promosi (marketing/poster.html + PNG 1080×1350) daripada angka katalog sebenar
 js/pages/*               — setiap seksyen
 js/progression.js        — XP/tahap, misi, matlamat mingguan, titik lemah, cadangan (fungsi tulen)

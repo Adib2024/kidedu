@@ -15,6 +15,28 @@ const CREATIVE = [
   { href: "#/pensel/bentuk-warna", emoji: "🔷", title: "Warna Bentuk", desc: "Ikut arahan warna", color: "#fef9c3" },
 ];
 
+/** Difficulty shown on cards, from the game's youngest target age (data in games.js). */
+export const difficultyOf = (g) => { const a = parseInt(g.age, 10) || 5; return a <= 4 ? ["Mudah", "easy"] : a <= 6 ? ["Sederhana", "mid"] : ["Mencabar", "hard"]; };
+const CAT_LABEL = Object.fromEntries(GAME_CATS.map(([k, l]) => [k, l]));
+/** Status from the child's own stars: new / in progress / every level cleared. */
+export function gameStatus(g) {
+  const s = g.levels.reduce((n, _l, k) => n + store.starsOf(gameAid(g.id, k)), 0);
+  const done = g.levels.filter((_l, k) => store.starsOf(gameAid(g.id, k)) > 0).length;
+  return { s, done, max: g.levels.length * 3, pct: Math.round((done / g.levels.length) * 100), state: done === 0 ? "new" : done === g.levels.length ? "done" : "play" };
+}
+export function gameCard(g, { compact = false } = {}) {
+  const st = gameStatus(g);
+  const [dl, dk] = difficultyOf(g);
+  const badge = st.state === "done" ? `<span class="gstate done">✓ Selesai</span>` : st.state === "play" ? `<span class="gstate play">${st.done}/${g.levels.length} tahap</span>` : `<span class="gstate new">Baharu</span>`;
+  return `<a class="gtile${compact ? " compact" : ""}" href="#/games/${g.id}" style="--tile:${g.color}" aria-label="${esc(g.title)}: ${esc(g.desc)} Kesukaran ${dl}. ${st.done} daripada ${g.levels.length} tahap selesai.">
+    <span class="gtop">${badge}${TYPE_TAG[g.type] ? `<span class="gtag">${TYPE_TAG[g.type]}</span>` : ""}</span>
+    <span class="em" aria-hidden="true">${g.emoji}</span><span class="tt">${esc(g.title)}</span>
+    ${compact ? "" : `<span class="ds">${esc(g.desc)}</span>`}
+    <span class="gmeta"><span class="diff ${dk}">${dl}</span>${compact ? "" : `<span class="gcat">${esc((CAT_LABEL[g.cat] || "").replace(/^\S+\s/, ""))}</span>`}<span class="age">${esc(g.age || "")} thn</span></span>
+    <span class="gfoot"><span class="gbar" aria-hidden="true"><i style="width:${st.pct}%"></i></span><span class="gstars">⭐ ${st.s}/${st.max}</span></span>
+    <span class="gplay" aria-hidden="true">${st.state === "new" ? "▶ Main" : st.state === "done" ? "↻ Main lagi" : "▶ Sambung"}</span></a>`;
+}
+
 export function gamesList(el, _p, query = {}) {
   const cat = GAME_CATS.some(([k]) => k === query.cat) ? query.cat : "semua";
   const list = GAMES.filter((g) => store.isPublished(`game:${g.id}`));
@@ -37,15 +59,7 @@ export function gamesList(el, _p, query = {}) {
     </nav>
     <div class="grid game-grid">
       ${shown.map((g) => {
-        const s = g.levels.reduce((n, _l, k) => n + store.starsOf(gameAid(g.id, k)), 0);
-        const done = g.levels.filter((_l, k) => store.starsOf(gameAid(g.id, k)) > 0).length;
-        const pct = Math.round((done / g.levels.length) * 100);
-        return `<a class="gtile" href="#/games/${g.id}" style="--tile:${g.color}">
-          ${TYPE_TAG[g.type] ? `<span class="gtag">${TYPE_TAG[g.type]}</span>` : ""}
-          <span class="em">${g.emoji}</span><span class="tt">${esc(g.title)}</span>
-          <span class="ds">${esc(g.desc)}</span>
-          <span class="gmeta"><span class="age">👶 ${esc(g.age || "")} thn</span><span>⭐ ${s}/${g.levels.length * 3}</span></span>
-          <span class="gbar" aria-label="${done} daripada ${g.levels.length} tahap"><i style="width:${pct}%"></i></span></a>`;
+        return gameCard(g);
       }).join("")}
       ${cat === "kreatif" || cat === "semua" ? CREATIVE.map((c) => `<a class="gtile" href="${c.href}" style="--tile:${c.color}"><span class="gtag">🎨 Kreatif</span><span class="em">${c.emoji}</span><span class="tt">${esc(c.title)}</span><span class="ds">${esc(c.desc)}</span><span class="gmeta"><span class="age">👶 3–12 thn</span><span>Pensel Warna →</span></span></a>`).join("") : ""}
     </div>
@@ -70,8 +84,9 @@ export function gamePlay(el, { id }, query) {
     return a;
   };
   const exit = () => (location.hash = `/games/${id}`);
+  const t0 = Date.now();
   const finishStars = async (stars, message) => {
-    const r = await store.record(gameAid(id, lvIdx), "games", { stars });
+    const r = await store.record(gameAid(id, lvIdx), "games", { stars, durationMs: Date.now() - t0 });
     showResult(view, { earned: stars, newSticker: r.newSticker, saveFailed: r.saveFailed, xpGained: r.xpGained, totalXp: r.totalXp, message, actions: actions(stars) });
   };
   const head = `<h2 class="center game-title">${g.emoji} ${esc(g.title)} · <span>${esc(lvl.name)}</span></h2><div data-play></div>`;

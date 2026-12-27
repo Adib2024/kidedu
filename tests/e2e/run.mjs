@@ -340,7 +340,9 @@ await scenario("child routine: completing all morning tasks gives a star; persis
     await b.eval(`(()=>{const c=document.querySelector('[data-p="pagi"][data-i="${i}"]'); c.checked=true; c.dispatchEvent(new Event('change'));})()`);
     await b.wait(300);
   }
+  await b.hash("/app"); // the star shows in the Kids Mode top bar
   assert.match(await b.text(".child-chip"), /⭐ 1/);
+  await b.hash("/planner/rutin");
   await b.reload();
   assert.equal(await b.eval("[...document.querySelectorAll('[data-p=pagi]')].every(c=>c.checked)"), true);
 });
@@ -401,9 +403,11 @@ await scenario("deleting a child removes its gallery data after confirmation", a
 });
 
 // ------------------------------------------------------------------ feedback
+const openParent = async (b, path = "/ibubapa") => { await b.eval("sessionStorage.setItem('ppl_parent_ok', String(Date.now()))"); await b.hash(path); await b.wait(400); };
 await scenario("feedback button hidden when no backend (demo, outside claude.ai)", async (b) => {
   await guest(b);
-  await b.wait(500);
+  assert.equal(await b.exists("[data-fb]"), false, "never shown inside Kids Mode");
+  await openParent(b);
   assert.equal(await b.eval("document.querySelector('[data-fb]').hidden"), true);
 });
 
@@ -418,7 +422,7 @@ await scenario("feedback with artifact db: validation, submit, owner summary", a
     window.claude = { use: async (n) => (n === 'db' ? db : n === 'user' ? user : null) };
   })()`);
   await guest(b);
-  await b.wait(400);
+  await openParent(b);
   assert.equal(await b.eval("document.querySelector('[data-fb]').hidden"), false);
   await b.click("[data-fb]");
   await b.eval("document.querySelector('.modal [data-f]').requestSubmit()");
@@ -632,7 +636,10 @@ await scenario("sekolah: home shows the child's year, subjects and chapter path;
   await b.waitFor(".school-strip .ss-sub");
   assert.equal(await b.eval("document.querySelectorAll('.school-strip .ss-sub').length"), 4);
   assert.match(await b.text(".school-strip"), /Tahun 3/);
-  await b.click(".bottomnav a[href='#/sekolah']");
+  await b.click(".bottomnav a[href='#/belajar']");
+  await b.waitFor(".journey .jcard");
+  assert.equal(await b.eval("document.querySelectorAll('.journey .jcard').length"), 4);
+  await b.hash("#/sekolah");
   await b.waitFor(".path .node");
   assert.match(await b.text(".school-hero"), /Matematik\s+Tahun 3/);
   assert.equal(await b.eval("document.querySelector('.ychip.on').textContent.replace(/\\D/g,'')"), "3");
@@ -980,8 +987,53 @@ await scenario("cloud: quiz is scored by the server; admin can hide an activity 
   assert.match(await b.text(), /Halaman tidak dijumpai/);
 });
 
+// ------------------------------------------------------------------ redesign: two modes
+await scenario("Kids Mode nav, locked Parent Mode with real metrics, focus while playing, optional screen-time limit", async (b) => {
+  await guest(b);
+  assert.deepEqual(await b.eval("[...document.querySelectorAll('.kidnav a')].map(a=>a.textContent.trim())"), ["🏠Utama", "🎮Main", "🎒Belajar", "🏆Ganjaran", "😊Saya"]);
+  assert.equal(await b.exists(".kidnav a[href='#/zon-ibu']"), false, "parent areas are not in the kids nav");
+  await b.click(".kidnav a[href='#/saya']");
+  await b.waitFor(".me-hero");
+  // parent mode is behind the adult question
+  await b.eval("sessionStorage.removeItem('ppl_parent_ok')");
+  await b.click(".parent-btn");
+  await b.waitFor("[data-gate]");
+  assert.equal(await b.exists(".pside"), false);
+  await b.eval(`(()=>{const f=document.querySelector('[data-gate]'); const [a,c]=document.querySelector('[data-q]').textContent.match(/\\d+/g).map(Number); f.a.value=String(a*c); f.requestSubmit()})()`);
+  await b.waitFor(".kpis");
+  assert.ok(await b.exists(".pside .pnav a[href='#/kawalan']"));
+  assert.match(await b.text(".kpis"), /Aktiviti selesai\s*0/);
+  // record two real attempts → the dashboard counts exactly those
+  await b.eval(`import(['.', 'js', 'store.js'].join('/')).then(async ({store}) => { await store.record('game:bijak-sifir:0','games',{stars:3,durationMs:180000}); await store.record('game:kira-bersama:0','games',{stars:2,durationMs:60000}); })`);
+  await b.wait(300);
+  await b.hash("/kawalan"); await b.hash("/ibubapa");
+  await b.waitFor(".kpis");
+  assert.match(await b.text(".kpis"), /Aktiviti selesai\s*2/);
+  assert.match(await b.text(".kpis"), /Masa belajar direkod\s*4\s*min/);
+  assert.match(await b.text(".kpis"), /Bintang diperoleh\s*5/);
+  assert.match(await b.text(".recent"), /Bijak Sifir/);
+  // screen-time limit: off by default, set 15 min, usage reaches it → rest screen; parent can extend
+  await b.hash("/kawalan");
+  await b.waitFor("[data-limit]");
+  assert.equal(await b.eval("document.querySelector('[data-limit]').value"), "0");
+  await b.eval(`(()=>{const s=document.querySelector('[data-limit]'); s.value='15'; s.dispatchEvent(new Event('change'));})()`);
+  await b.wait(200);
+  await b.eval(`import(['.', 'js', 'screentime.js'].join('/')).then(m => m.addUsage(document.querySelector('[data-limit]').dataset.limit, 15*60))`);
+  await b.click(".pside .kid-return");
+  await b.waitFor(".rest");
+  assert.match(await b.text(".rest"), /Masa rehat/);
+  await b.click("[data-extend]");
+  await b.waitFor(".modal [data-x]");
+  await b.eval(`(()=>{const m=document.querySelector('.modal'); const [a,c]=m.querySelector('span').textContent.match(/\\d+/g).map(Number); const f=m.querySelector('[data-x]'); f.a.value=String(a*c); f.requestSubmit();})()`);
+  await b.waitFor(".hello");
+  // focus mode hides navigation while playing
+  await b.hash("/games/bijak-sifir?lv=0");
+  await b.wait(400);
+  assert.equal(await b.eval("document.body.classList.contains('focus') && getComputedStyle(document.querySelector('.kidnav')).display === 'none'"), true);
+}, { gate: true });
+
 // ------------------------------------------------------------------ layout
-const ROUTES = ["/sekolah", "/sekolah?t=6&s=bm", "/sekolah/bab/mat/4/koordinat", "/sekolah/main/en/1/sentences-1/latihan", "/sekolah/main/mat/2/darab-asas/masa", "/sekolah/ulang-kaji", "/sekolah/harian", "/sekolah/cetak/mat/5/purata", "/sekolah?t=5&s=sai", "/sekolah/main/en/3/listen-3/latihan", "/sekolah/main/sai/6/kelajuan/latihan", "/privasi", "/admin", "/app", "/games", "/games/bijak-sifir", "/peta", "/peta/rumah-pokok", "/buku", "/buku/oyen-berkongsi", "/worksheet", "/worksheet/meet-letter", "/pensel", "/pensel/colour-object", "/pensel/bentuk-warna", "/zon-ibu", "/ibu", "/ibu/emosi-ibu", "/ibu/ibu-okay", "/ibu/impian-ibu", "/planner", "/planner/tabiat", "/planner/jadual", "/planner/menu", "/planner/tenang", "/tips", "/tips/masa-skrin", "/ganjaran", "/laporan", "/tetapan", "/anak", "/tiada"];
+const ROUTES = ["/sekolah", "/sekolah?t=6&s=bm", "/sekolah/bab/mat/4/koordinat", "/sekolah/main/en/1/sentences-1/latihan", "/sekolah/main/mat/2/darab-asas/masa", "/sekolah/ulang-kaji", "/sekolah/harian", "/sekolah/cetak/mat/5/purata", "/sekolah?t=5&s=sai", "/sekolah/main/en/3/listen-3/latihan", "/sekolah/main/sai/6/kelajuan/latihan", "/privasi", "/admin", "/app", "/games", "/games/bijak-sifir", "/peta", "/peta/rumah-pokok", "/buku", "/buku/oyen-berkongsi", "/worksheet", "/worksheet/meet-letter", "/pensel", "/pensel/colour-object", "/pensel/bentuk-warna", "/zon-ibu", "/ibu", "/ibu/emosi-ibu", "/ibu/ibu-okay", "/ibu/impian-ibu", "/planner", "/planner/tabiat", "/planner/jadual", "/planner/menu", "/planner/tenang", "/tips", "/tips/masa-skrin", "/ganjaran", "/laporan", "/tetapan", "/anak", "/belajar", "/saya", "/ibubapa", "/kawalan", "/tiada"];
 for (const width of [360, 1280]) {
   await scenario(`no horizontal overflow on ${ROUTES.length} routes at ${width}px`, async (b) => {
     await guest(b);

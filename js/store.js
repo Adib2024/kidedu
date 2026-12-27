@@ -322,7 +322,7 @@ const cloud = {
     return { progress: r.progress, xp: r.xp, stars: r.stars, totalXp: r.total_xp, attempt: { ...r.progress, stars: r.stars, xp: r.xp, answers: body.p_answers, score: body.p_score, total: body.p_total, created_at: new Date().toISOString() } };
   },
   async attempts(_u, childId, limit = 200) {
-    return this._rest(`learning_attempts?select=activity_id,category,score,total,stars,xp,answers,created_at&child_id=eq.${encodeURIComponent(childId)}&order=created_at.desc&limit=${limit}`);
+    return this._rest(`learning_attempts?select=activity_id,category,score,total,stars,xp,answers,duration_ms,created_at&child_id=eq.${encodeURIComponent(childId)}&order=created_at.desc&limit=${limit}`);
   },
   async catalog() {
     const token = this._s && (await this._token());

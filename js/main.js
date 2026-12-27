@@ -12,7 +12,8 @@ import { GAMES } from "./data/games.js";
 import { MAPS } from "./data/maps.js";
 import { BOOKS } from "./data/books.js";
 import { landing } from "./pages/landing.js";
-import { gamesList, gamePlay } from "./pages/games.js";
+import { gamesList, gamePlay, gameCard, gameStatus } from "./pages/games.js";
+import { GAME_CATS } from "./data/games-more.js";
 import { mapsList, mapView } from "./pages/maps.js";
 import { booksList, bookRead } from "./pages/books.js";
 import { worksheetList, worksheetView } from "./pages/worksheets.js";
@@ -25,6 +26,12 @@ import { schoolHome, schoolChapter, schoolPlay, schoolReview, schoolDaily, schoo
 import { schoolReport, schoolReportHtml } from "./school/report.js";
 import { loadReview } from "./school/review.js";
 import { SUBJECTS, gradeOf, gradeLabel, parseActivity, subjectById, topicById, STAGES, REVIEW_ID, DAILY_FAMILY } from "./school/curriculum.js";
+import { activityLabel, familyLabel } from "./labels.js";
+import { BADGES, earnedBadges } from "./badges.js";
+import { remaining, usedToday, extendToday, startTracker, fmtMin } from "./screentime.js";
+import { learnPage, mePage } from "./pages/kids.js";
+import { parentHome, controlsPage, barChart, downloadCsv } from "./pages/parent.js";
+import { periodSummary, dailySeries } from "./analytics.js";
 import { openFeedback, fabHtml, revealFab, feedbackAdminPage, feedbackBackend } from "./feedback.js";
 import { makeChallenge, checkAnswer, gateEnabled, setGateEnabled, parentOk, markParent, closeGate, LOCK_AFTER, LOCK_MS } from "./gate.js";
 
@@ -40,35 +47,39 @@ const routes = [
   ["/privasi", privacyPage, { shell: false }],
   ["/kata-laluan-baru", newPasswordPage, { shell: false, auth: true }],
   ["/app", hubPage, { auth: true, child: true, nav: "home" }],
-  ["/anak", childrenPage, { auth: true, parent: true, nav: "home" }],
+  ["/belajar", learnPage, { auth: true, child: true, nav: "learn" }],
+  ["/saya", mePage, { auth: true, child: true, nav: "me" }],
+  ["/ibubapa", parentHome, { auth: true, parent: true, nav: "dash" }],
+  ["/kawalan", controlsPage, { auth: true, parent: true, nav: "controls" }],
+  ["/anak", childrenPage, { auth: true, parent: true, nav: "kids" }],
   ["/ganjaran", rewardsPage, { auth: true, child: true, nav: "rewards" }],
-  ["/laporan", reportPage, { auth: true, parent: true, nav: "ibu" }],
-  ["/tetapan", settingsPage, { auth: true, parent: true, nav: "ibu" }],
-  ["/maklum-balas", feedbackAdminPage, { parent: true, nav: "ibu" }],
-  ["/admin", adminPage, { auth: true, parent: true, nav: "ibu" }],
-  ["/zon-ibu", momZonePage, { auth: true, parent: true, nav: "ibu" }],
-  ["/sekolah", schoolHome, { auth: true, child: true, nav: "school" }],
-  ["/sekolah/bab/:subject/:year/:topic", schoolChapter, { auth: true, child: true, nav: "school" }],
-  ["/sekolah/main/:subject/:year/:topic/:stage", schoolPlay, { auth: true, child: true, nav: "school" }],
-  ["/sekolah/ulang-kaji", schoolReview, { auth: true, child: true, nav: "school" }],
-  ["/sekolah/harian", schoolDaily, { auth: true, child: true, nav: "school" }],
-  ["/sekolah/cetak/:subject/:year/:topic", schoolPrint, { auth: true, child: true, nav: "school" }],
+  ["/laporan", reportPage, { auth: true, parent: true, nav: "report" }],
+  ["/tetapan", settingsPage, { auth: true, parent: true, nav: "account" }],
+  ["/maklum-balas", feedbackAdminPage, { parent: true, nav: "account" }],
+  ["/admin", adminPage, { auth: true, parent: true, nav: "account" }],
+  ["/zon-ibu", momZonePage, { auth: true, parent: true, nav: "zone" }],
+  ["/sekolah", schoolHome, { auth: true, child: true, nav: "learn" }],
+  ["/sekolah/bab/:subject/:year/:topic", schoolChapter, { auth: true, child: true, nav: "learn" }],
+  ["/sekolah/main/:subject/:year/:topic/:stage", schoolPlay, { auth: true, child: true, nav: "learn", focus: true }],
+  ["/sekolah/ulang-kaji", schoolReview, { auth: true, child: true, nav: "learn", focus: true }],
+  ["/sekolah/harian", schoolDaily, { auth: true, child: true, nav: "learn", focus: true }],
+  ["/sekolah/cetak/:subject/:year/:topic", schoolPrint, { auth: true, child: true, nav: "learn" }],
   ["/games", gamesList, { auth: true, child: true, nav: "games" }],
-  ["/games/:id", gamePlay, { auth: true, child: true, nav: "games" }],
+  ["/games/:id", gamePlay, { auth: true, child: true, nav: "games", focus: "lv" }],
   ["/peta", mapsList, { auth: true, child: true, nav: "games" }],
-  ["/peta/:id", mapView, { auth: true, child: true, nav: "games" }],
-  ["/buku", booksList, { auth: true, child: true, nav: "games" }],
-  ["/buku/:id", bookRead, { auth: true, child: true, nav: "games" }],
-  ["/worksheet", worksheetList, { auth: true, nav: "home" }],
-  ["/worksheet/:id", worksheetView, { auth: true, nav: "home" }],
-  ["/pensel", penselList, { auth: true, child: true, nav: "home" }],
-  ["/pensel/:id", penselView, { auth: true, child: true, nav: "home" }],
-  ["/ibu", ibuList, { auth: true, parent: true, nav: "ibu" }],
-  ["/ibu/:id", ibuView, { auth: true, parent: true, nav: "ibu" }],
-  ["/planner", plannerList, { auth: true, parent: true, nav: "ibu" }],
-  ["/planner/:id", plannerView, { auth: true, parent: true, nav: "ibu" }],
-  ["/tips", tipsList, { auth: true, parent: true, nav: "ibu" }],
-  ["/tips/:id", tipsView, { auth: true, parent: true, nav: "ibu" }],
+  ["/peta/:id", mapView, { auth: true, child: true, nav: "games", focus: "s" }],
+  ["/buku", booksList, { auth: true, child: true, nav: "learn" }],
+  ["/buku/:id", bookRead, { auth: true, child: true, nav: "learn", focus: true }],
+  ["/worksheet", worksheetList, { auth: true, nav: "learn" }],
+  ["/worksheet/:id", worksheetView, { auth: true, nav: "learn" }],
+  ["/pensel", penselList, { auth: true, child: true, nav: "learn" }],
+  ["/pensel/:id", penselView, { auth: true, child: true, nav: "learn" }],
+  ["/ibu", ibuList, { auth: true, parent: true, nav: "zone" }],
+  ["/ibu/:id", ibuView, { auth: true, parent: true, nav: "zone" }],
+  ["/planner", plannerList, { auth: true, parent: true, nav: "zone" }],
+  ["/planner/:id", plannerView, { auth: true, parent: true, nav: "zone" }],
+  ["/tips", tipsList, { auth: true, parent: true, nav: "zone" }],
+  ["/tips/:id", tipsView, { auth: true, parent: true, nav: "zone" }],
 ].map(([path, fn, meta]) => {
   const keys = [];
   const re = new RegExp("^" + path.replace(/:(\w+)/g, (_, k) => (keys.push(k), "([^/]+)")) + "/?$");
@@ -104,23 +115,30 @@ async function render() {
   if ((path === "/masuk" || path === "/daftar") && store.user && !store.trial) { go(safeNext(query.next)); return; }
   if (route.meta.child && store.user && !store.children.length) { go("/anak?baru=1"); return; }
 
+  // parent areas: ask the adult question first (skipped before the first child exists — sign-up flow)
+  const needGate = route.meta.parent && store.user && store.children.length && gateEnabled() && !parentOk();
   let mount = app;
   if (route.meta.shell === false) {
     app.innerHTML = `<div id="bare"></div>`;
     mount = $("#bare");
   } else {
-    app.innerHTML = shell(route.meta.nav);
+    app.innerHTML = shell(route.meta.nav, route.meta.parent && !needGate);
     mount = $("#view");
     bindShell();
   }
+  const kids = route.meta.shell !== false && (!route.meta.parent || needGate);
+  const focus = kids && (route.meta.focus === true || (typeof route.meta.focus === "string" && query[route.meta.focus] != null));
+  document.body.classList.toggle("mode-kids", kids);
+  document.body.classList.toggle("mode-parent", !kids && route.meta.shell !== false);
+  document.body.classList.toggle("focus", !!focus);
   window.scrollTo(0, 0);
-  if (!app.querySelector("[data-fb]")) app.insertAdjacentHTML("beforeend", fabHtml(route.meta.shell === false ? "low" : ""));
+  // feedback button: parents & visitors only — never inside Kids Mode
+  if (!kids && !app.querySelector("[data-fb]")) app.insertAdjacentHTML("beforeend", fabHtml(route.meta.shell === false ? "low" : ""));
   revealFab(app);
-  // parent areas: ask the adult question first (skipped before the first child exists — sign-up flow)
-  if (route.meta.parent && store.user && store.children.length && gateEnabled()) {
-    if (!parentOk()) { parentGate(mount); document.title = "Untuk ibu bapa · Playora"; return; }
-    markParent(); // sliding window while the parent keeps using these pages
-  }
+  if (needGate) { parentGate(mount); document.title = "Untuk ibu bapa · Playora"; return; }
+  if (route.meta.parent && store.user && store.children.length && gateEnabled()) markParent(); // sliding window while the parent keeps using these pages
+  // optional daily screen-time limit (Kids Mode only; parents can always extend)
+  if (kids && !route.meta.parent && store.user && store.activeChild && remaining(store.activeChild.id) === 0) { restScreen(mount, store.activeChild); document.title = "Masa rehat · Playora"; return; }
   mount.innerHTML = `<div class="loading" role="status"><div class="spin"></div>Memuatkan…</div>`;
   try {
     await Promise.all([applyOutfit(store.user ? store.activeChild : null), loadClips()]);
@@ -133,33 +151,80 @@ async function render() {
   }
 }
 
-// ---------------------------------------------------------------- shell
-function shell(nav) {
+// ---------------------------------------------------------------- shells
+// Kids Mode: big friendly nav (bottom bar on phones & tablets, side rail on desktop), hidden while playing.
+// Parent Mode: calm dashboard with a sidebar (collapsible on phones). Parent pages sit behind the adult question.
+const KID_NAV = [["home", "🏠", "Utama", "#/app"], ["games", "🎮", "Main", "#/games"], ["learn", "🎒", "Belajar", "#/belajar"], ["rewards", "🏆", "Ganjaran", "#/ganjaran"], ["me", "😊", "Saya", "#/saya"]];
+const PARENT_NAV = [
+  ["dash", "📊", "Ringkasan", "#/ibubapa"], ["report", "📈", "Laporan", "#/laporan"], ["kids", "👨‍👩‍👧", "Profil Anak", "#/anak"],
+  ["controls", "🛡️", "Kawalan", "#/kawalan"], ["zone", "💖", "Zon Ibu", "#/zon-ibu"], ["account", "⚙️", "Akaun & Tetapan", "#/tetapan"],
+];
+const notes = () => `
+  ${store.trial ? `<div class="wrap no-print"><div class="demo-note trial-note" role="note"><span>🧪 <b>Mod Cuba</b> — kemajuan disimpan dalam peranti ini sahaja.</span><a class="btn sm" href="#/daftar">💾 Simpan ke akaun</a></div></div>` : ""}
+  ${store.mode === "demo" && !demoNoteDismissed() ? `<div class="wrap no-print"><div class="demo-note" role="note"><span>🧪 <b>Mod Demo</b> — data disimpan dalam pelayar ini sahaja.</span><button data-demo-ok aria-label="Tutup nota Mod Demo">✕</button></div></div>` : ""}`;
+
+function shell(nav, parent) {
+  return parent ? parentShell(nav) : kidsShell(nav);
+}
+function kidsShell(nav) {
   const c = store.activeChild;
   const stars = c ? store.totalStars(c.id) : 0;
-  const items = [["home", "🏠", "Utama", "#/app"], ["games", "🎮", "Games", "#/games"], ["school", "🎒", "Sekolah", "#/sekolah"], ["rewards", "🏆", "Ganjaran", "#/ganjaran"], ["ibu", "👩", "Zon Ibu", "#/zon-ibu"]];
   const cur = (k) => (nav === k ? ` class="on" aria-current="page"` : "");
   return `
-  <header class="topbar no-print">
+  <header class="topbar kid-top no-print">
     <div class="wrap">
       <a class="brand" href="#/app" aria-label="Playora — laman utama"><span class="logo">🐼</span><span class="txt">Playora</span></a>
-      <nav class="topnav" aria-label="Navigasi utama">${items.map(([k, ic, label, href]) => `<a href="${href}"${cur(k)}>${ic} ${label}</a>`).join("")}</nav>
       <span class="spacer"></span>
-      ${c ? `<a class="child-chip" href="#/anak" title="Tukar profil anak"><span class="av">${esc(c.avatar || "🧒")}</span><span class="nm">${esc(c.name)}</span><span class="star-pill">⭐ ${stars}</span></a>` : ""}
-      <a class="icon-btn" href="#/tetapan" aria-label="Tetapan">⚙️</a>
+      ${c ? `<a class="child-chip" href="#/saya" title="Profil saya"><span class="av">${esc(c.avatar || "🧒")}</span><span class="nm">${esc(c.name)}</span><span class="star-pill">⭐ ${stars}</span></a>` : ""}
+      <a class="parent-btn" href="#/ibubapa" aria-label="Mod Ibu Bapa (perlu pengesahan dewasa)"><span aria-hidden="true">🔒</span><span class="lbl">Ibu Bapa</span></a>
     </div>
   </header>
-  ${store.trial ? `<div class="wrap no-print"><div class="demo-note trial-note" role="note"><span>🧪 <b>Mod Cuba</b> — kemajuan disimpan dalam peranti ini sahaja.</span><a class="btn sm" href="#/daftar">💾 Simpan ke akaun</a></div></div>` : ""}
-  ${store.mode === "demo" && !demoNoteDismissed() ? `<div class="wrap no-print"><div class="demo-note" role="note"><span>🧪 <b>Mod Demo</b> — data disimpan dalam pelayar ini sahaja.</span><button data-demo-ok aria-label="Tutup nota Mod Demo">✕</button></div></div>` : ""}
+  ${notes()}
   <main id="view"></main>
-  <nav class="bottomnav no-print" aria-label="Navigasi utama">
-    ${items.map(([k, ic, label, href]) => `<a href="${href}"${cur(k)}><span class="ic" aria-hidden="true">${ic}</span>${label}</a>`).join("")}
+  <nav class="kidnav bottomnav no-print" aria-label="Navigasi utama">
+    ${KID_NAV.map(([k, ic, label, href]) => `<a href="${href}"${cur(k)}><span class="ic" aria-hidden="true">${ic}</span><span class="lb">${label}</span></a>`).join("")}
   </nav>`;
+}
+function parentShell(nav) {
+  const cur = (k) => (nav === k ? ` class="on" aria-current="page"` : "");
+  const title = PARENT_NAV.find(([k]) => k === nav)?.[2] || "Ibu Bapa";
+  return `
+  <div class="pshell">
+    <aside class="pside no-print" id="pside" aria-label="Navigasi ibu bapa">
+      <a class="brand" href="#/ibubapa"><span class="logo">🐼</span><span class="txt">Playora</span></a>
+      <span class="pmode">Mod Ibu Bapa</span>
+      <nav class="pnav">${PARENT_NAV.map(([k, ic, label, href]) => `<a href="${href}"${cur(k)}><span class="ic" aria-hidden="true">${ic}</span>${label}</a>`).join("")}</nav>
+      <div class="pside-foot">
+        ${store.children.length ? `<a class="btn block kid-return" href="#/app">🎈 Kembali ke Mod Anak</a>` : ""}
+        <button class="pbtn-lock" data-plock>🔐 Kunci & keluar</button>
+      </div>
+    </aside>
+    <div class="pscrim" data-pclose hidden></div>
+    <div class="pmain">
+      <header class="ptop no-print">
+        <button class="pmenu" data-pmenu aria-label="Buka menu" aria-controls="pside" aria-expanded="false">☰</button>
+        <b class="ptitle">${esc(title)}</b>
+        <span class="spacer"></span>
+        ${store.children.length ? `<a class="btn sm kid-return" href="#/app">🎈 Mod Anak</a>` : ""}
+      </header>
+      ${notes()}
+      <main id="view"></main>
+    </div>
+  </div>`;
 }
 function demoNoteDismissed() {
   try { return !!(localStorage.getItem("ppl_demo_ok") || sessionStorage.getItem("ppl_demo_ok")); } catch { return false; }
 }
 function bindShell() {
+  const side = $("#pside"), menu = $("[data-pmenu]"), scrim = $("[data-pclose]");
+  if (side && menu) {
+    const set = (open) => { side.classList.toggle("open", open); scrim.hidden = !open; menu.setAttribute("aria-expanded", String(open)); if (open) side.querySelector("a")?.focus(); };
+    menu.onclick = () => set(!side.classList.contains("open"));
+    scrim.onclick = () => set(false);
+    side.addEventListener("keydown", (e) => { if (e.key === "Escape") { set(false); menu.focus(); } });
+  }
+  const lock = $("[data-plock]");
+  if (lock) lock.onclick = () => { closeGate(); toast("Mod Ibu Bapa dikunci 🔐"); go("/app"); };
   const b = $("[data-demo-ok]");
   if (b) b.onclick = () => { try { localStorage.setItem("ppl_demo_ok", "1"); } catch {} b.closest(".wrap").remove(); };
 }
@@ -305,18 +370,11 @@ function hubPage(el) {
   const toNext = STARS_PER_STICKER - (stars % STARS_PER_STICKER);
   const hour = new Date().getHours();
   const greet = hour < 12 ? "Selamat pagi" : hour < 15 ? "Selamat tengah hari" : hour < 19 ? "Selamat petang" : "Selamat malam";
-  const kids = SECTIONS.filter((s) => s.zone === "anak");
-  const mom = SECTIONS.filter((s) => s.zone === "ibu");
-  const tile = (s) => {
-    const p = sectionProgress(s, c.id);
-    return `<a class="tile" href="${s.href}" style="--tile:${s.color}">
-      <span class="em">${s.emoji}</span><span class="tt">${s.title}</span><span class="ds">${s.count} topik</span>
-      ${p != null ? `<span class="stars">⭐ ${p}</span>` : ""}</a>`;
-  };
-  const momTile = (href, emoji, title, ds, color) => `<a class="tile row-tile" href="${href}" style="--tile:${color}"><span class="em">${emoji}</span><span><span class="tt" style="display:block">${title}</span><span class="ds">${ds}</span></span></a>`;
-  el.innerHTML = `<div class="wrap page stack">
+  const cats = GAME_CATS.filter(([k]) => k !== "semua" && GAMES.some((g) => g.cat === k));
+  const CAT_TINT = { prasekolah: "#ffe9f3", minda: "#ede9fe", arcade: "#fff4d6", kreatif: "#ffedd5", matematik: "#e0f2fe", bahasa: "#dcfce7", dunia: "#e0f7f4" };
+  el.innerHTML = `<div class="wrap page stack home">
     <section class="hello">
-      <a class="hello-av" href="#/anak" title="Tukar profil anak" aria-label="Tukar profil anak">${esc(c.avatar || "🐼")}</a>
+      <a class="hello-av" href="#/saya" title="Profil saya" aria-label="Profil saya">${esc(c.avatar || "🐼")}</a>
       <div class="hello-main">
         <p class="hello-greet">${greet} 👋</p>
         <h1>Hai, ${esc(c.name)}!</h1>
@@ -326,38 +384,53 @@ function hubPage(el) {
         <a href="#/ganjaran" class="stat"><b>⭐ ${stars}</b><span>bintang</span></a>
         <a href="#/ganjaran" class="stat"><b>🎁 ${stick}<small>/${STICKERS.length}</small></b><span>pelekat</span></a>
         <span class="stat" data-streak hidden></span>
-        <p class="small hello-next">Kumpul <b>${toNext}</b> ⭐ lagi untuk pelekat baru!</p>
       </div>
+      <div class="hello-next"><span>🎁 <b>${toNext}</b> ⭐ lagi untuk pelekat baharu</span><div class="progress gift" aria-hidden="true"><i style="width:${Math.round(((STARS_PER_STICKER - toNext) / STARS_PER_STICKER) * 100)}%"></i></div></div>
     </section>
     ${trialMoveCard()}
     ${!installHidden() ? installCard().replace('data-install-card>', 'data-install-card><button class="install-x" data-install-x aria-label="Tutup">✕</button>') : ""}
     <div data-onb></div>
-    ${schoolStrip(c)}
     <div class="search" role="search">
       <span class="ic" aria-hidden="true">🔍</span>
       <label for="topic-q" class="sr-only">Cari topik</label>
-      <input id="topic-q" class="input" type="search" placeholder="Cari topik: sifir, warna, cerita…" autocomplete="off" maxlength="40">
+      <input id="topic-q" class="input" type="search" placeholder="Cari: sifir, warna, cerita…" autocomplete="off" maxlength="40">
       <button class="btn sm ghost clear" data-clear hidden aria-label="Kosongkan carian">✕</button>
     </div>
     <div data-results hidden></div>
-    <div data-zones>
-      <div class="section-h"><h2>🎈 Jom Main!</h2></div>
-      <div class="grid kids">${kids.map(tile).join("")}</div>
-    </div>
-    <div class="grid two" data-learn>
-      <div class="card"><h2>🎯 Misi Hari Ini</h2><div class="streak-week" data-week></div><div data-missions><div class="loading" style="padding:20px 0"><div class="spin"></div></div></div></div>
-      <div class="card"><h2>✨ Cadangan untuk ${esc(c.name)}</h2><div data-recs><div class="loading" style="padding:20px 0"><div class="spin"></div></div></div></div>
+    <div class="home-grid" data-learn>
+      <section class="card missions-card"><h2>🎯 Misi Hari Ini</h2><div class="streak-week" data-week></div><div data-missions>${skel(3)}</div></section>
+      <section class="card continue-card"><h2>▶️ Sambung Bermain</h2><div data-continue>${skel(2)}</div></section>
     </div>
     <div data-zones>
-      <div class="section-h"><h2>💖 Untuk Ibu & Bapa</h2><a href="#/zon-ibu">Semua →</a></div>
-      <div class="grid two compact">
-        ${mom.map((s) => momTile(s.href, s.emoji, s.title, `${s.count} topik`, s.color)).join("")}
-        ${momTile("#/laporan", "📊", "Laporan Anak", "Lihat kemajuan", "#e8f7ff")}
-      </div>
+      ${schoolStrip(c)}
+      <div class="section-h"><h2>✨ Cadangan untuk ${esc(c.name)}</h2></div>
+      <div data-recs>${skel(2)}</div>
+      <div class="section-h"><h2>🎮 Games pilihan</h2><a href="#/games">Semua games →</a></div>
+      <div class="game-row" data-picks></div>
+      <div class="section-h"><h2>🗂️ Pilih kategori</h2></div>
+      <nav class="cat-grid" aria-label="Kategori games">${cats.map(([k, label]) => { const [e, ...w] = label.split(" "); return `<a class="cat-tile" href="#/games?cat=${k}" style="--tile:${CAT_TINT[k] || "#eef2ff"}"><span aria-hidden="true">${e}</span><b>${esc(w.join(" "))}</b></a>`; }).join("")}
+        <a class="cat-tile" href="#/buku" style="--tile:#fef3c7"><span aria-hidden="true">📚</span><b>Buku Cerita</b></a>
+        <a class="cat-tile" href="#/peta" style="--tile:#fce7f3"><span aria-hidden="true">🗺️</span><b>Peta Kartun</b></a></nav>
     </div>
   </div>`;
   bindTopicSearch(el);
   fillLearning(el, c);
+}
+const skel = (n) => `<div class="skel-list" aria-hidden="true">${'<div class="skel line"></div>'.repeat(n)}</div><span class="sr-only" role="status">Memuatkan…</span>`;
+
+/** Where an attempt can be resumed from (games, school chapters, maps, books, colouring). */
+function resumeOf(a) {
+  const id = a.activity_id;
+  if (id.startsWith("sek:")) {
+    const p = parseActivity(id);
+    const t = p && topicById(p.subject, p.year, p.topic);
+    return t ? { key: `sek:${p.subject}:${p.year}:${p.topic}`, href: `#/sekolah/bab/${p.subject}/${p.year}/${t.id}`, emoji: t.emoji, title: t.title, sub: `${subjectById(p.subject).short} · Tahun ${p.year}` } : null;
+  }
+  const [cat, gid, lv] = id.split(":");
+  if (cat === "game") { const g = GAMES.find((x) => x.id === gid); if (!g) return null; const st = gameStatus(g); const next = Math.min(g.levels.length - 1, st.done); return { key: id.split(":").slice(0, 2).join(":"), href: `#/games/${g.id}?lv=${next}`, emoji: g.emoji, title: g.title, sub: `${g.levels[next].name} · ⭐ ${st.s}/${st.max}`, pct: st.pct }; }
+  if (cat === "peta") { const m = MAPS.find((x) => x.id === gid); return m ? { key: `peta:${gid}`, href: `#/peta/${gid}`, emoji: m.emoji, title: m.title, sub: "Peta Kartun" } : null; }
+  if (cat === "buku") { const bk = BOOKS.find((x) => x.id === gid); return bk ? { key: `buku:${gid}`, href: `#/buku/${gid}`, emoji: bk.emoji, title: bk.title, sub: "Buku Cerita" } : null; }
+  return null;
 }
 
 /** Quick "continue" row for school-age children (Tahun 1–6). */
@@ -396,14 +469,24 @@ function schoolCatalog(c) {
 async function fillLearning(el, c) {
   const mBox = el.querySelector("[data-missions]");
   const rBox = el.querySelector("[data-recs]");
+  const age = Number(c.age) || null;
+  const fits = (g) => { if (!age) return true; const [lo, hi] = String(g.age || "").split(/[–-]/).map(Number); return !lo || (age >= lo && age <= (hi || lo)); };
+  const picks = GAMES.filter((g) => store.isPublished(`game:${g.id}`) && fits(g)).map((g) => [g, gameStatus(g)])
+    .sort((x, y) => (x[1].state === "play" ? 0 : x[1].state === "new" ? 1 : 2) - (y[1].state === "play" ? 0 : y[1].state === "new" ? 1 : 2)).slice(0, 6);
+  el.querySelector("[data-picks]").innerHTML = picks.map(([g]) => gameCard(g, { compact: true })).join("");
   let attempts = [];
   try { attempts = await store.attempts(c.id); }
   catch (e) {
     console.warn(e);
-    mBox.innerHTML = rBox.innerHTML = `<p class="small muted">Tidak dapat memuatkan aktiviti terkini. Semak sambungan internet.</p>`;
+    mBox.innerHTML = rBox.innerHTML = el.querySelector("[data-continue]").innerHTML = `<p class="small muted">Tidak dapat memuatkan aktiviti terkini. Semak sambungan internet.</p>`;
     return;
   }
   if (!mBox.isConnected) return;
+  const seen = new Set(), cont = [];
+  for (const a of attempts) { const r = resumeOf(a); if (r && !seen.has(r.key)) { seen.add(r.key); cont.push(r); } if (cont.length >= 3) break; }
+  el.querySelector("[data-continue]").innerHTML = cont.length
+    ? `<div class="stack">${cont.map((r) => `<a class="resume" href="${r.href}"><span class="e" aria-hidden="true">${r.emoji}</span><span class="grow"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><span class="go" aria-hidden="true">▶</span></a>`).join("")}</div>`
+    : `<p class="muted">Belum ada lagi. Pilih satu game di bawah untuk mula! 🚀</p>`;
   const st = streak(attempts);
   const sBox = el.querySelector("[data-streak]");
   sBox.hidden = false;
@@ -421,7 +504,7 @@ async function fillLearning(el, c) {
   el.querySelector("[data-install-x]")?.addEventListener("click", (e) => { try { localStorage.setItem("ppl_install_x", "1"); } catch {} e.target.closest("[data-install-card]").remove(); });
   if (!attempts.length && !onboardingSeen(c.id) && !el.querySelector("[data-trial-move]")) onboarding(el.querySelector("[data-onb]"), c, recs);
   rBox.innerHTML = recs.length
-    ? `<div class="stack">${recs.map((r) => `<a class="rec" href="${r.href}"><span class="e" aria-hidden="true">${r.emoji}</span><span class="grow"><b>${esc(r.title)}</b><span class="small muted" style="display:block">${esc(r.reason)}</span></span><span aria-hidden="true">➡️</span></a>`).join("")}</div>`
+    ? `<div class="rec-grid">${recs.map((r) => `<a class="rec" href="${r.href}"><span class="e" aria-hidden="true">${r.emoji}</span><span class="grow"><b>${esc(r.title)}</b><span class="small muted" style="display:block">${esc(r.reason)}</span></span><span aria-hidden="true">➡️</span></a>`).join("")}</div>`
     : `<p class="muted">Teruskan bermain — cadangan akan muncul berdasarkan aktiviti ${esc(c.name)}.</p>`;
 }
 
@@ -477,14 +560,10 @@ function bindTopicSearch(el) {
 function momZonePage(el) {
   const mom = SECTIONS.filter((s) => s.zone === "ibu");
   el.innerHTML = `<div class="wrap page stack">
-    <section class="banner" style="background:linear-gradient(180deg,#ffe0f0,#ffc4e1)">
-      <h1>Zon Ibu 💖</h1><span class="sub">Rehat, rancang & berkembang</span>
-    </section>
+    <div class="phead"><div><h1>Zon Ibu 💖</h1><p class="pmuted">Rehat, rancang & berkembang — untuk ibu dan bapa.</p></div></div>
     <div class="grid">
       ${mom.map((s) => `<a class="tile" href="${s.href}" style="--tile:${s.color}"><span class="em">${s.emoji}</span><span class="tt">${s.title}</span><span class="ds">${s.count} topik</span></a>`).join("")}
       <a class="tile" href="#/laporan" style="--tile:#e8f7ff"><span class="em">📊</span><span class="tt">Laporan Anak</span><span class="ds">Kemajuan pembelajaran</span></a>
-      <a class="tile" href="#/anak" style="--tile:#fff3c4"><span class="em">👨‍👩‍👧</span><span class="tt">Profil Anak</span><span class="ds">Tambah / urus</span></a>
-      <a class="tile" href="#/tetapan" style="--tile:#f1f1f1"><span class="em">⚙️</span><span class="tt">Tetapan</span><span class="ds">Bunyi, akaun</span></a>
     </div>
   </div>`;
 }
@@ -565,21 +644,6 @@ function childrenPage(el, _p, query) {
 }
 
 // ---------------------------------------------------------------- rewards
-const BADGES = [
-  { id: "first", e: "🥇", name: "Langkah Pertama", desc: "Selesaikan 1 aktiviti", test: (r) => r.length >= 1 },
-  { id: "s10", e: "🌟", name: "10 Bintang", desc: "Kumpul 10 bintang", test: (_r, s) => s >= 10 },
-  { id: "s50", e: "💫", name: "50 Bintang", desc: "Kumpul 50 bintang", test: (_r, s) => s >= 50 },
-  { id: "s100", e: "🏆", name: "Juara 100", desc: "Kumpul 100 bintang", test: (_r, s) => s >= 100 },
-  { id: "math", e: "🧮", name: "Pakar Sifir", desc: "3 bintang dalam 5 tahap Bijak Sifir", test: (r) => r.filter((x) => x.activity_id.startsWith("game:bijak-sifir") && x.stars === 3).length >= 5 },
-  { id: "reader", e: "📚", name: "Ulat Buku", desc: "Baca & jawab 5 buku cerita", test: (r) => r.filter((x) => x.category === "buku").length >= 5 },
-  { id: "explorer", e: "🗺️", name: "Pengembara", desc: "Selesaikan 10 stesen peta", test: (r) => r.filter((x) => x.category === "peta" && x.stars > 0).length >= 10 },
-  { id: "artist", e: "🎨", name: "Pelukis Cilik", desc: "Selesaikan 5 aktiviti pensel warna", test: (r) => r.filter((x) => x.category === "pensel").length >= 5 },
-  { id: "perfect", e: "💯", name: "Sempurna", desc: "Dapat markah penuh 10/10", test: (r) => r.some((x) => x.total >= 10 && x.best_score === x.total) },
-  { id: "rajin", e: "🎒", name: "Murid Rajin", desc: "Dapatkan bintang dalam 10 bab Sekolah", test: (r) => new Set(r.filter((x) => x.category === "sekolah" && x.stars > 0 && /-(latihan|masa|bos)$/.test(x.activity_id)).map((x) => x.activity_id.replace(/-(latihan|masa|bos)$/, ""))).size >= 10 },
-  { id: "bos", e: "⚔️", name: "Pemburu Bos", desc: "Kalahkan 3 bos dengan 2⭐ atau lebih", test: (r) => r.filter((x) => x.activity_id.endsWith("-bos") && x.stars >= 2).length >= 3 },
-  { id: "raja", e: "👑", name: "Raja Bab", desc: "Kuasai satu bab Sekolah (9⭐)", test: (r) => { const by = {}; for (const x of r) if (x.category === "sekolah" && /-(latihan|masa|bos)$/.test(x.activity_id)) { const k = x.activity_id.replace(/-(latihan|masa|bos)$/, ""); by[k] = (by[k] || 0) + x.stars; } return Object.values(by).some((v) => v >= 9); } },
-  { id: "allgames", e: "🎮", name: "Pemain Serba Boleh", desc: "Main semua 9 games online", test: (r) => new Set(r.filter((x) => x.category === "games").map((x) => x.activity_id.split(":")[1])).size >= 9 },
-];
 async function rewardsPage(el) {
   const c = store.activeChild;
   const rows = Object.values(store.progress[c.id] || {});
@@ -643,7 +707,7 @@ async function reportPage(el) {
   if (!store.children.length) { el.innerHTML = `<div class="wrap page"><div class="alert info">Tiada profil anak lagi. <a href="#/anak?baru=1">Tambah sekarang</a></div></div>`; return; }
   const cats = { sekolah: "🎒 Sekolah (Tahun 1–6)", games: "🎮 Games Online", peta: "🗺️ Peta Kartun", buku: "📚 Buku Cerita", pensel: "🖍️ Pensel Warna", rutin: "🌞 Rutin" };
   el.innerHTML = `<div class="wrap page stack">
-    <div class="pagehead"><a class="back" href="#/zon-ibu" aria-label="Kembali">←</a><h1>Laporan Kemajuan</h1></div>
+    <div class="pagehead"><a class="back" href="#/ibubapa" aria-label="Kembali ke Ringkasan">←</a><h1>Laporan Kemajuan</h1></div>
     <p class="small muted">Semua angka dikira daripada aktiviti yang benar-benar direkodkan. Laporan ini menunjukkan latihan, bukan penilaian rasmi penguasaan.</p>
     <div data-kids class="stack"></div>
     <button class="btn ghost no-print" data-print>🖨️ Cetak laporan</button>
@@ -676,6 +740,10 @@ async function reportPage(el) {
         <div class="panel center"><div class="kpi">${rows.length}</div><div class="small muted">Aktiviti dicuba</div></div>
         <div class="panel center"><div class="kpi">${attempts.length}${attempts.length >= 200 ? "+" : ""}</div><div class="small muted">Percubaan direkod</div></div>
       </div>
+      <div class="periods">${[["Minggu ini (7 hari)", 7], ["Bulan ini (30 hari)", 30]].map(([t, d]) => { const p = periodSummary(attempts, d); return `<section class="period"><h3>${t}</h3>
+        <dl><div><dt>Aktiviti</dt><dd>${p.count}</dd></div><div><dt>Minit direkod</dt><dd>${p.minutes}</dd></div><div><dt>Bintang</dt><dd>${p.starsEarned}</dd></div><div><dt>Hari aktif</dt><dd>${p.activeDays}/${d}</dd></div></dl>
+        <p class="small muted">Tempoh sebelumnya: ${p.prevCount} aktiviti · ${p.prevMinutes} min</p></section>`; }).join("")}</div>
+      ${attempts.length ? `<div><b>Aktiviti sehari (30 hari)</b>${barChart(dailySeries(attempts, 30), { key: "count", unit: "aktiviti" })}</div>` : ""}
       <div>
         <div class="row between"><b>🎯 Matlamat minggu ini</b>
           <label class="small no-print">Sasaran <select class="input" data-goal style="width:auto;padding:4px 8px;display:inline-block" aria-label="Sasaran aktiviti seminggu">${[3, 5, 7, 10, 14, 20, 30].map((g) => `<option ${g === (c.weekly_goal || 5) ? "selected" : ""}>${g}</option>`).join("")}</select> aktiviti</label></div>
@@ -691,7 +759,9 @@ async function reportPage(el) {
       <details><summary style="font-weight:800;cursor:pointer">Percubaan terkini</summary>
         <div class="table-scroll" style="margin-top:8px"><table class="report-table"><thead><tr><th>Tarikh</th><th>Aktiviti</th><th>Markah</th><th>Bintang</th><th>XP</th></tr></thead>
         <tbody>${attempts.slice(0, 25).map((a) => `<tr><td>${new Date(a.created_at).toLocaleDateString("ms-MY")}</td><td>${esc(activityLabel(a.activity_id))}</td><td>${a.answers ? `${a.score}/${a.total}` : "—"}</td><td>${"⭐".repeat(a.stars) || "—"}</td><td>+${a.xp}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Belum ada percubaan.</td></tr>`}</tbody></table></div>
-      </details>`;
+      </details>
+      ${attempts.length ? `<button class="btn sm ghost no-print" data-csv>⬇️ Muat turun CSV (${attempts.length} percubaan)</button>` : ""}`;
+    card.querySelector("[data-csv]")?.addEventListener("click", () => downloadCsv(c, attempts));
     card.querySelector("[data-goal]").onchange = async (e) => {
       const goal = Number(e.target.value);
       e.target.disabled = true;
@@ -700,36 +770,6 @@ async function reportPage(el) {
     };
   }
 }
-function schoolLabel(id) {
-  if (id === REVIEW_ID) return "Ulang Kaji Pintar";
-  if (id.startsWith(DAILY_FAMILY + ":")) return `Cabaran Harian (${id.split(":")[2]})`;
-  const p = parseActivity(id) || parseActivity(`${id}-latihan`);
-  if (!p) return null;
-  const s = subjectById(p.subject), t = topicById(p.subject, p.year, p.topic);
-  if (!t) return null;
-  const stage = parseActivity(id) ? ` — ${STAGES.find((x) => x.id === p.stage).title}` : "";
-  return `${s.short} T${p.year}: ${t.title}${stage}`;
-}
-function familyLabel(fam) {
-  if (fam.startsWith("sek:")) return schoolLabel(fam) || fam;
-  const [cat, id] = fam.split(":");
-  const sec = SECTIONS.find((s) => s.key === (cat === "game" ? "games" : cat));
-  return sec?.list.find((x) => x.id === id)?.title || fam;
-}
-function activityLabel(id) {
-  if (id.startsWith("sek:")) return schoolLabel(id) || id;
-  const [cat0, a, b] = id.split(":");
-  if (cat0 === "rutin") return `Rutin ${b === "pagi" ? "pagi" : "malam"} (${a})`;
-  const cat = cat0 === "game" ? "games" : cat0;
-  const sec = SECTIONS.find((s) => s.key === cat);
-  const item = sec?.list.find((x) => x.id === a);
-  if (!item) return id;
-  if (cat === "games" && item.levels?.[b]) return `${item.title} — ${item.levels[b].name}`;
-  if (cat === "peta" && item.stations?.[b]) return `${item.title} — ${item.stations[b].name}`;
-  if (cat === "pensel" && b != null) return `${item.title} — ${b}`;
-  return item.title;
-}
-
 // ---------------------------------------------------------------- settings
 // ---------------------------------------------------------------- parental gate
 let gateFails = 0, gateLockedUntil = 0;
@@ -799,7 +839,7 @@ function deleteAccountDialog() {
 
 function settingsPage(el) {
   el.innerHTML = `<div class="wrap page stack" style="max-width:640px">
-    <div class="pagehead"><a class="back" href="#/zon-ibu" aria-label="Kembali">←</a><h1>Tetapan</h1></div>
+    <div class="pagehead"><a class="back" href="#/ibubapa" aria-label="Kembali ke Ringkasan">←</a><h1>Akaun & Tetapan</h1></div>
     <div class="card stack">
       <label class="check"><input type="checkbox" data-sound ${isSoundOn() ? "checked" : ""}><span>🔔 Kesan bunyi</span></label>
       <label class="check"><input type="checkbox" data-speak ${autoSpeakOn() ? "checked" : ""}><span>🗣️ Baca soalan secara automatik</span></label>
@@ -879,6 +919,31 @@ async function adminPage(el) {
   loadAudit();
 }
 
+// ---------------------------------------------------------------- screen-time rest screen
+function restScreen(el, c) {
+  el.innerHTML = `<div class="wrap page"><section class="card rest center" aria-live="polite">
+    <div class="rest-art">${mascot("happy", 130, "bob")}</div>
+    <h1>Masa rehat, ${esc(c.name)}! 🌙</h1>
+    <p class="lead">Hebat! Hari ini kamu sudah belajar selama <b>${fmtMin(usedToday(c.id))}</b>. Jom rehatkan mata.</p>
+    <ul class="rest-ideas" aria-label="Idea aktiviti rehat"><li>💧 Minum air</li><li>📖 Baca buku</li><li>🤸 Bergerak & bermain di luar</li><li>🎨 Lukis di atas kertas</li></ul>
+    <p class="small muted">Esok kita sambung lagi ya! Ibu atau bapa boleh menambah masa jika perlu.</p>
+    <button class="btn ghost" data-extend>🔒 Ibu bapa: tambah 15 minit</button>
+  </section></div>`;
+  el.querySelector("[data-extend]").onclick = () => {
+    let ch = makeChallenge();
+    modal(`<h2 style="font-size:1.2rem">Pengesahan ibu bapa</h2><form data-x novalidate><label class="f"><span>Berapakah ${ch.a} × ${ch.b}?</span><input class="input" name="a" inputmode="numeric" autocomplete="off" maxlength="3"></label><div class="alert" data-err hidden></div><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" type="button" data-no>Batal</button><button class="btn sm" type="submit">Tambah 15 minit</button></div></form>`, { onMount: (m, close) => {
+      const f = m.querySelector("[data-x]");
+      m.querySelector("[data-no]").onclick = close;
+      f.a.focus();
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        if (!checkAnswer(ch, f.a.value)) { const er = m.querySelector("[data-err]"); er.textContent = "Jawapan kurang tepat."; er.hidden = false; return; }
+        extendToday(c.id, 15); close(); toast("+15 minit ditambah ✅"); render();
+      };
+    } });
+  };
+}
+
 // ---------------------------------------------------------------- boot
 window.addEventListener("hashchange", render);
 document.addEventListener("click", (e) => {
@@ -886,6 +951,11 @@ document.addEventListener("click", (e) => {
   else if (e.target.closest("[data-print]")) { e.preventDefault(); window.print(); }
 });
 store.init().then(render);
+startTracker(() => ({ childId: store.user ? store.activeChild?.id : null, kidsMode: document.body.classList.contains("mode-kids") }), {
+  onWarn: (_id, left) => toast(`⏳ Tinggal ${fmtMin(left)} lagi masa bermain hari ini`, 4000),
+  // never interrupt a game in progress: the rest screen appears when the child next changes page
+  onLimit: () => { const b = document.body.classList; if (b.contains("mode-kids") && !b.contains("focus") && !document.querySelector(".rest")) render(); },
+});
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
