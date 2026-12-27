@@ -158,7 +158,7 @@ const skeleton = () => `<div class="skel-wrap" aria-hidden="true"><div class="sk
 export function controlsPage(el) {
   const draw = () => {
     el.innerHTML = `<div class="pwrap narrow">
-      <div class="phead"><div><h1>Kawalan ibu bapa</h1><p class="pmuted">Tetapan ini disimpan dalam peranti ini.</p></div></div>
+      <div class="phead"><div><h1>Kawalan ibu bapa</h1><p class="pmuted">Had masa skrin turut dihantar ke peranti anak yang disambung. Tetapan lain disimpan dalam peranti ini.</p></div></div>
 
       <section class="pcard">
         <div class="pcard-h"><h3>⏱️ Had masa skrin harian</h3><span class="pill">Pilihan</span></div>
@@ -172,6 +172,25 @@ export function controlsPage(el) {
             <select class="input sel" id="lim-${k.id}" data-limit="${k.id}">${LIMIT_CHOICES.map((m) => `<option value="${m}" ${m === l ? "selected" : ""}>${m ? `${m} minit` : "Tiada had"}</option>`).join("")}</select>
           </div>`; }).join("")}</div>
       </section>
+
+      ${store.mode === "cloud" && !store.trial ? `<section class="pcard devices" data-devices>
+        <div class="pcard-h"><h3>📱 Peranti anak</h3><span class="pill">Tanpa kata laluan anda</span></div>
+        <p class="pmuted small">Anak boleh guna telefon/tablet sendiri tanpa emel & kata laluan anda. Peranti anak hanya ada Mod Anak — tiada laporan, tetapan atau Zon Ibu.</p>
+        <div class="dev-way">
+          <h4>🔑 Cara 1: Kod Keluarga <small class="pmuted">· sambung sekali, kekal tersambung</small></h4>
+          <p class="pmuted small">Di peranti anak: buka Ilmora → <b>Log Masuk</b> → <b>🧒 Saya anak</b> → taip kod. Semua anak boleh main di peranti itu. Kod sah 10 minit & sekali guna sahaja.</p>
+          <div data-code-box><button class="btn sm" data-code>✨ Jana Kod Keluarga</button></div>
+        </div>
+        <div class="dev-way">
+          <h4>👤 Cara 2: Nama keluarga + PIN anak <small class="pmuted">· masuk sendiri di mana-mana peranti</small></h4>
+          <p class="pmuted small">Setiap anak ada PIN 4 nombor sendiri dan hanya nampak profilnya. 5 kali salah → dikunci 15 minit.</p>
+          <div data-pin-box><p class="pmuted small">Memuatkan…</p></div>
+        </div>
+        <div class="dev-way">
+          <h4>📋 Peranti yang disambung</h4>
+          <div data-dev-list><p class="pmuted small">Memuatkan…</p></div>
+        </div>
+      </section>` : ""}
 
       <section class="pcard">
         <div class="pcard-h"><h3>🔒 Keselamatan</h3></div>
@@ -194,6 +213,7 @@ export function controlsPage(el) {
     </div>`;
     el.querySelectorAll("[data-limit]").forEach((s) => (s.onchange = () => {
       setLimit(s.dataset.limit, Number(s.value));
+      store.shareLimit(s.dataset.limit, limitOf(s.dataset.limit));
       toast(Number(s.value) ? `Had harian: ${s.value} minit ✅` : "Had harian dimatikan");
       draw();
     }));
@@ -201,6 +221,93 @@ export function controlsPage(el) {
     el.querySelector("[data-lock]").onclick = () => { closeGate(); toast("Mod Ibu Bapa dikunci 🔐"); location.hash = "/app"; };
     el.querySelector("[data-sound]").onchange = (e) => setSound(e.target.checked);
     el.querySelector("[data-speak]").onchange = (e) => setAutoSpeak(e.target.checked);
+    if (el.querySelector("[data-devices]")) bindDevices(el);
   };
   draw();
+  return () => clearInterval(codeTimer);
+}
+
+// ----- child devices (Kod Keluarga / family name + PIN) -----
+let codeTimer;
+const fmtCode = (c) => `${c.slice(0, 3)}-${c.slice(3)}`;
+const ago = (iso) => {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 60 ? "baru-baru ini" : m < 1440 ? `${Math.round(m / 60)} jam lalu` : `${Math.round(m / 1440)} hari lalu`;
+};
+function bindDevices(el) {
+  const codeBox = el.querySelector("[data-code-box]");
+  const showCode = async (btn) => {
+    btn.disabled = true;
+    try {
+      const { code, expires_at } = await store.createLinkCode();
+      const end = new Date(expires_at).getTime();
+      codeBox.innerHTML = `<div class="link-code" role="status"><b class="code" aria-label="Kod ${code.split("").join(" ")}">${fmtCode(code)}</b><span class="pmuted small" data-left></span></div>
+        <button class="btn sm ghost" data-code>🔄 Kod baharu</button>`;
+      const left = codeBox.querySelector("[data-left]");
+      clearInterval(codeTimer);
+      const tick = () => {
+        const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+        left.textContent = s ? `Tamat dalam ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Kod sudah tamat — jana yang baharu.";
+        if (!s) { clearInterval(codeTimer); codeBox.querySelector(".code")?.classList.add("expired"); }
+      };
+      tick(); codeTimer = setInterval(tick, 1000);
+      codeBox.querySelector("[data-code]").onclick = (e) => showCode(e.currentTarget);
+    } catch (e) { toast(e.message); btn.disabled = false; }
+  };
+  codeBox.querySelector("[data-code]").onclick = (e) => showCode(e.currentTarget);
+  loadPins(el);
+  loadDevices(el);
+}
+async function loadPins(el) {
+  const box = el.querySelector("[data-pin-box]");
+  let fam;
+  try { fam = await store.familyLogin(); } catch (e) { box.innerHTML = `<p class="alert small">${esc(e.message)}</p>`; return; }
+  const has = new Set(fam.pins || []);
+  box.innerHTML = `<form class="fam-form" data-fam>
+      <label class="f"><span>Nama keluarga</span><input class="input" name="family" value="${esc(fam.family_name || "")}" placeholder="contoh: keluarga-adib" maxlength="30" autocapitalize="none" spellcheck="false"></label>
+      <button class="btn sm" type="submit">Simpan</button>
+    </form>
+    <p class="pmuted small">3–30 huruf kecil, nombor atau tanda sempang. Jangan guna nama penuh anak.</p>
+    ${fam.family_name ? `<div class="pin-rows">${store.children.map((k) => `<form class="limit-row" data-pin="${k.id}">
+        <span class="kav sm" aria-hidden="true">${esc(k.avatar || "🧒")}</span>
+        <div class="grow"><b>${esc(k.name)}</b><div class="small pmuted">${has.has(k.id) ? "✅ PIN sudah ditetapkan" : "Belum ada PIN"}</div></div>
+        <label class="sr-only" for="pin-${k.id}">PIN baharu untuk ${esc(k.name)}</label>
+        <input class="input pin-in" id="pin-${k.id}" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="new-password">
+        <button class="btn sm" type="submit">${has.has(k.id) ? "Tukar" : "Tetapkan"}</button>
+        ${has.has(k.id) ? `<button class="btn sm ghost" type="button" data-nopin="${k.id}" aria-label="Buang PIN ${esc(k.name)}">Buang</button>` : ""}
+      </form>`).join("")}</div>
+      <p class="pmuted small">Di peranti anak: <b>🧒 Saya anak</b> → <b>Nama keluarga + PIN</b> → taip <b>${esc(fam.family_name)}</b> dan PIN anak.</p>` : `<p class="pmuted small">Tetapkan nama keluarga dahulu, kemudian PIN untuk setiap anak.</p>`}`;
+  box.querySelector("[data-fam]").onsubmit = async (e) => {
+    e.preventDefault();
+    try { const r = await store.setFamilyName(e.target.family.value); toast(r.family_name ? `Nama keluarga: ${r.family_name} ✅` : "Log masuk PIN dimatikan"); loadPins(el); }
+    catch (ex) { toast(ex.message); }
+  };
+  box.querySelectorAll("[data-pin]").forEach((f) => (f.onsubmit = async (e) => {
+    e.preventDefault();
+    const pin = f.pin.value.trim();
+    if (!/^\d{4}$/.test(pin)) { toast("PIN mesti 4 nombor."); return; }
+    try { await store.setChildPin(f.dataset.pin, pin); toast("PIN disimpan ✅ Beritahu anak secara peribadi."); loadPins(el); }
+    catch (ex) { toast(ex.message); }
+  }));
+  box.querySelectorAll("[data-nopin]").forEach((b) => (b.onclick = async () => {
+    try { await store.setChildPin(b.dataset.nopin, null); toast("PIN dibuang — peranti yang masuk dengan PIN itu diputuskan."); loadPins(el); loadDevices(el); }
+    catch (ex) { toast(ex.message); }
+  }));
+}
+async function loadDevices(el) {
+  const box = el.querySelector("[data-dev-list]");
+  let list;
+  try { list = await store.childDevices(); } catch (e) { box.innerHTML = `<p class="alert small">${esc(e.message)}</p>`; return; }
+  const name = (id) => store.children.find((k) => k.id === id)?.name || "Anak";
+  box.innerHTML = list.length ? `<ul class="dev-list">${list.map((d) => `<li>
+      <span class="dev-ic" aria-hidden="true">${d.method === "pin" ? "👤" : "🔑"}</span>
+      <div class="grow"><b>${esc(d.label)}</b><div class="small pmuted">${d.child_id ? esc(name(d.child_id)) : "Semua anak"} · ${d.method === "pin" ? "PIN" : "Kod Keluarga"} · aktif ${ago(d.last_seen_at)}</div></div>
+      <button class="btn sm ghost" data-revoke="${d.id}">Putuskan</button>
+    </li>`).join("")}</ul>` : `<p class="pmuted small">Belum ada peranti anak disambung.</p>`;
+  box.querySelectorAll("[data-revoke]").forEach((b) => (b.onclick = async () => {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Pasti? Tekan lagi"; return; }
+    b.disabled = true;
+    try { await store.revokeDevice(b.dataset.revoke); toast("Peranti diputuskan 🔌"); loadDevices(el); }
+    catch (ex) { toast(ex.message); b.disabled = false; }
+  }));
 }

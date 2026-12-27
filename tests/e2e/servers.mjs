@@ -59,7 +59,7 @@ function attempt(DB, uid, body, limits) {
 
 export function mockSupabase(port, { catalog = [] } = {}) {
   const DB = { users: new Map(), children: [], progress: new Map(), kv: new Map(), feedback: [], attempts: [], favorites: [], admins: new Set(), audit: [],
-    activities: new Map(catalog.map((a) => [a.id, { ...a, published: true }])) };
+    activities: new Map(catalog.map((a) => [a.id, { ...a, published: true }])), codes: [], families: [], pins: [], devices: [] };
   const TOK = new Map();
   const srv = createServer(async (req, res) => {
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
@@ -83,6 +83,51 @@ export function mockSupabase(port, { catalog = [] } = {}) {
     }
     if (u.pathname === "/auth/v1/logout") return out(204);
     if (u.pathname === "/rest/v1/feedback" && req.method === "POST") { DB.feedback.push(body); return out(201); }
+    // ---- child devices: mirrors migrations 0011/0012 (anon, token-checked) ----
+    const DEVKEY = /^(review|shop|gallery):[0-9a-f-]{36}$/;
+    const newDev = (parent, label, child, method) => { const token = randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""); const d = { id: randomUUID(), parent, token, label: label || "Peranti anak", child_id: child, method, created_at: new Date().toISOString(), last_seen_at: new Date().toISOString() }; DB.devices.push(d); return { ok: true, token, device_id: d.id, child_id: child }; };
+    if (u.pathname === "/rest/v1/rpc/redeem_link_code") {
+      const code = String(body.p_code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const c = DB.codes.find((x) => x.code === code && x.exp > Date.now());
+      if (!c) return out(200, { ok: false, error: "invalid_code" });
+      DB.codes = DB.codes.filter((x) => x !== c);
+      return out(200, newDev(c.parent, body.p_label, null, "kod"));
+    }
+    if (u.pathname === "/rest/v1/rpc/family_pin_login") {
+      const f = DB.families.find((x) => x.name === String(body.p_family || "").trim().toLowerCase());
+      if (!f) return out(200, { ok: false, error: "invalid_login" });
+      if (f.locked > Date.now()) return out(200, { ok: false, error: "locked" });
+      const pin = DB.pins.find((x) => x.parent === f.parent && x.pin === body.p_pin);
+      if (!pin) { if (++f.fails >= 5) { f.fails = 0; f.locked = Date.now() + 900e3; return out(200, { ok: false, error: "locked" }); } return out(200, { ok: false, error: "invalid_login" }); }
+      f.fails = 0;
+      return out(200, newDev(f.parent, body.p_label, pin.child, "pin"));
+    }
+    if (u.pathname.startsWith("/rest/v1/rpc/device_")) {
+      const d = DB.devices.find((x) => x.token === body.p_token);
+      if (u.pathname.endsWith("device_forget")) { DB.devices = DB.devices.filter((x) => x !== d); return out(204); }
+      if (!d) return out(401, { message: "device_revoked" });
+      const ok = (child) => DB.children.some((c) => c.id === child && c.parent_id === d.parent) && (!d.child_id || d.child_id === child);
+      const kids = DB.children.filter((c) => c.parent_id === d.parent && (!d.child_id || c.id === d.child_id));
+      if (u.pathname.endsWith("device_load")) {
+        const ids = new Set(kids.map((c) => c.id)), xp = {};
+        for (const a of DB.attempts) if (ids.has(a.child_id)) xp[a.child_id] = (xp[a.child_id] || 0) + a.xp;
+        return out(200, { device: { id: d.id, label: d.label, child_id: d.child_id, method: d.method }, children: kids.map(({ parent_id, ...c }) => c),
+          progress: [...DB.progress.values()].filter((r) => ids.has(r.child_id)).map(({ parent_id, ...r }) => r), xp });
+      }
+      if (u.pathname.endsWith("device_record_attempt")) { if (!ok(body.p_child)) return out(403, { message: "child_not_found" }); return out(...attempt(DB, d.parent, body, true)); }
+      if (u.pathname.endsWith("device_attempts")) { if (!ok(body.p_child)) return out(403, { message: "child_not_found" }); return out(200, DB.attempts.filter((a) => a.child_id === body.p_child).slice().reverse().slice(0, body.p_limit || 200).map(({ t, parent_id, ...a }) => a)); }
+      const k = body.p_key || "";
+      const child = k.split(":")[1];
+      if (u.pathname.endsWith("device_kv_get")) {
+        if (!((DEVKEY.test(k) || /^screen:[0-9a-f-]{36}$/.test(k)) && ok(child))) return out(403, { message: "key_not_allowed" });
+        return out(200, DB.kv.get(d.parent + "|" + k) ?? null);
+      }
+      if (u.pathname.endsWith("device_kv_set")) {
+        if (!(DEVKEY.test(k) && ok(child))) return out(403, { message: "key_not_allowed" });
+        if (body.p_value == null) DB.kv.delete(d.parent + "|" + k); else DB.kv.set(d.parent + "|" + k, body.p_value);
+        return out(204);
+      }
+    }
     const uidMaybe = TOK.get((req.headers.authorization || "").replace("Bearer ", ""));
     if (u.pathname === "/rest/v1/activities" && req.method === "GET") {
       const admin = uidMaybe && DB.admins.has(uidMaybe);
@@ -136,6 +181,35 @@ export function mockSupabase(port, { catalog = [] } = {}) {
       for (const [t, id] of TOK) if (id === uid) TOK.delete(t);
       return out(204);
     }
+    if (u.pathname === "/rest/v1/rpc/create_link_code") {
+      if (!DB.children.some((c) => c.parent_id === uid)) return out(400, { message: "no_children" });
+      const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      const code = Array.from({ length: 6 }, () => abc[Math.floor(Math.random() * abc.length)]).join("");
+      DB.codes.push({ code, parent: uid, exp: Date.now() + 600e3 });
+      return out(200, { code, expires_at: new Date(Date.now() + 600e3).toISOString() });
+    }
+    if (u.pathname === "/rest/v1/rpc/get_family_login") return out(200, { family_name: DB.families.find((f) => f.parent === uid)?.name ?? null, pins: DB.pins.filter((p) => p.parent === uid).map((p) => p.child) });
+    if (u.pathname === "/rest/v1/rpc/set_family_name") {
+      const name = String(body.p_name || "").trim().toLowerCase();
+      DB.families = DB.families.filter((f) => f.parent !== uid || !name);
+      if (!name) return out(200, { family_name: null });
+      if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(name)) return out(400, { message: "invalid_family_name" });
+      if (DB.families.some((f) => f.name === name && f.parent !== uid)) return out(409, { message: "family_name_taken" });
+      const f = DB.families.find((x) => x.parent === uid);
+      if (f) f.name = name; else DB.families.push({ parent: uid, name, fails: 0, locked: 0 });
+      return out(200, { family_name: name });
+    }
+    if (u.pathname === "/rest/v1/rpc/set_child_pin") {
+      if (!DB.children.some((c) => c.id === body.p_child && c.parent_id === uid)) return out(403, { message: "child_not_found" });
+      DB.pins = DB.pins.filter((p) => p.child !== body.p_child);
+      if (!body.p_pin) { DB.devices = DB.devices.filter((d) => !(d.child_id === body.p_child && d.method === "pin")); return out(204); }
+      if (!/^\d{4}$/.test(body.p_pin) || /^(.)\1{3}$/.test(body.p_pin) || ["1234", "4321", "0123", "9876", "1212", "2580"].includes(body.p_pin)) return out(400, { message: "weak_pin" });
+      if (DB.pins.some((p) => p.parent === uid && p.pin === body.p_pin)) return out(409, { message: "pin_in_use" });
+      DB.pins.push({ parent: uid, child: body.p_child, pin: body.p_pin });
+      return out(204);
+    }
+    if (u.pathname === "/rest/v1/rpc/list_child_devices") return out(200, DB.devices.filter((d) => d.parent === uid).map(({ token, parent, ...d }) => d));
+    if (u.pathname === "/rest/v1/rpc/revoke_child_device") { DB.devices = DB.devices.filter((d) => !(d.id === body.p_id && d.parent === uid)); return out(204); }
     if (u.pathname === "/rest/v1/rpc/is_admin") return out(200, DB.admins.has(uid));
     if (u.pathname === "/rest/v1/activities" && req.method === "PATCH") {
       const a = DB.activities.get(eq("id"));

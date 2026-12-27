@@ -30,7 +30,7 @@ import { loadReview } from "./school/review.js";
 import { SUBJECTS, gradeOf, gradeLabel, parseActivity, subjectById, topicById, STAGES, REVIEW_ID, DAILY_FAMILY } from "./school/curriculum.js";
 import { activityLabel, familyLabel } from "./labels.js";
 import { BADGES, earnedBadges, badgeProgress } from "./badges.js";
-import { remaining, usedToday, extendToday, startTracker, fmtMin } from "./screentime.js";
+import { remaining, usedToday, extendToday, limitOf, startTracker, fmtMin } from "./screentime.js";
 import { learnPage, mePage } from "./pages/kids.js";
 import { parentHome, controlsPage, barChart, downloadCsv } from "./pages/parent.js";
 import { periodSummary, dailySeries } from "./analytics.js";
@@ -44,6 +44,7 @@ let cleanup = null;
 const routes = [
   ["/", landing, { shell: false }],
   ["/masuk", loginPage, { shell: false }],
+  ["/masuk-anak", childLoginPage, { shell: false }],
   ["/daftar", signupPage, { shell: false }],
   ["/lupa", forgotPage, { shell: false }],
   ["/privasi", privacyPage, { shell: false }],
@@ -116,7 +117,18 @@ async function render() {
 
   if (route.meta.auth && !store.user) { go(`/masuk?next=${encodeURIComponent(path)}`); return; }
   if ((path === "/masuk" || path === "/daftar") && store.user && !store.trial) { go(safeNext(query.next)); return; }
-  if (route.meta.child && store.user && !store.children.length) { go("/anak?baru=1"); return; }
+  if (path === "/masuk-anak" && store.device) { go("/app"); return; }
+  if (route.meta.child && store.user && !store.children.length && !store.device) { go("/anak?baru=1"); return; }
+  // a child's own device has no Parent Mode at all (parents use their own phone, signed in with e-mail)
+  if (store.device && (route.meta.parent || (route.meta.child && !store.children.length))) {
+    app.innerHTML = shell("me", false);
+    bindShell();
+    document.body.classList.add("mode-kids");
+    document.body.classList.remove("mode-parent", "focus");
+    deviceOnly($("#view"), !store.children.length);
+    document.title = "Peranti anak · Ilmora";
+    return;
+  }
 
   // parent areas: ask the adult question first (skipped before the first child exists — sign-up flow)
   const needGate = route.meta.parent && store.user && store.children.length && gateEnabled() && !parentOk();
@@ -188,7 +200,7 @@ function kidsShell(nav) {
       <a class="brand" href="#/app" aria-label="Ilmora — laman utama"><span class="logo">🐼</span><span class="txt">Ilmora</span></a>
       <span class="spacer"></span>
       ${c ? `<a class="child-chip" href="#/saya" title="Profil saya"><span class="av">${esc(c.avatar || "🧒")}</span><span class="nm">${esc(c.name)}</span><span class="star-pill">⭐ ${stars}</span></a>` : ""}
-      <a class="parent-btn" href="#/ibubapa" aria-label="Mod Ibu Bapa (perlu pengesahan dewasa)"><span aria-hidden="true">🔒</span><span class="lbl">Ibu Bapa</span></a>
+      ${store.device ? "" : `<a class="parent-btn" href="#/ibubapa" aria-label="Mod Ibu Bapa (perlu pengesahan dewasa)"><span aria-hidden="true">🔒</span><span class="lbl">Ibu Bapa</span></a>`}
     </div>
   </header>
   ${notes()}
@@ -252,7 +264,7 @@ function authFrame(inner) {
   return `<div class="wrap page" style="max-width:480px">
     <p style="margin-top:8px"><a href="#/" style="text-decoration:none;font-weight:800">← Laman utama</a></p>
     <div class="center" style="margin:10px 0 16px"><div style="display:grid;place-items:center">${mascot("happy", 96, "bob")}</div>
-      <div class="logo-type" style="font-size:2.4rem;margin:0"><span class="a">Play</span><span class="b">ora</span></div></div>
+      <div class="logo-type" style="font-size:2.4rem;margin:0"><span class="a">Ilm</span><span class="b">ora</span></div></div>
     <div class="card pad-lg">${inner}</div>
     ${store.mode === "demo" ? `<p class="small muted center" style="margin-top:12px">🧪 Mod Demo — akaun disimpan dalam pelayar ini sahaja.</p>` : ""}
     ${store.trial ? `<p class="alert info small" style="margin-top:12px">💾 Kemajuan dari <b>Mod Cuba</b> (profil anak, bintang, Kedai Pipi, ulang kaji) akan dipindahkan ke akaun anda.</p>` : ""}
@@ -296,11 +308,65 @@ function loginPage(el, _p, query) {
       <div class="alert" data-err hidden></div>
       <button class="btn block big" type="submit">Masuk 🚀</button>
     </form>
-    <p class="center" style="margin-top:14px">Belum ada akaun? <a href="#/daftar${query.next ? "?next=" + encodeURIComponent(query.next) : ""}">Daftar percuma</a><br><a href="#/lupa" class="small">Lupa kata laluan?</a></p>`);
+    <p class="center" style="margin-top:14px">Belum ada akaun? <a href="#/daftar${query.next ? "?next=" + encodeURIComponent(query.next) : ""}">Daftar percuma</a><br><a href="#/lupa" class="small">Lupa kata laluan?</a></p>
+    ${store.mode === "cloud" ? `<a class="btn block ghost kid-login-link" href="#/masuk-anak">🧒 Saya anak — masuk dengan Kod Keluarga / PIN</a>` : ""}`);
   formHandler(el, async (d) => {
     await store.signIn(d);
     go(store.trialOnDevice() ? "/app" : safeNext(query.next)); // the hub offers to move the trial
   });
+}
+// Child devices: connect with a Kod Keluarga (whole family, stays connected) or family name + PIN (one child).
+function childLoginPage(el, _p, query) {
+  if (store.mode !== "cloud") { el.innerHTML = authFrame(`<h2>Masuk anak</h2><p>Ciri ini hanya untuk versi awan.</p><a class="btn block" href="#/masuk">Ke Log Masuk</a>`); return; }
+  if (store.user && !store.trial) {
+    el.innerHTML = authFrame(`<h2>🧒 Saya anak</h2><p>Peranti ini sedang log masuk sebagai <b>ibu bapa</b>. Untuk jadikan ia peranti anak, log keluar dahulu (Akaun & Tetapan → Log keluar).</p><a class="btn block" href="#/app">Kembali</a>`);
+    return;
+  }
+  const tab = query.cara === "pin" ? "pin" : "kod";
+  el.innerHTML = authFrame(`
+    <h2>🧒 Saya anak</h2>
+    <p class="small muted" style="margin-top:-4px">Minta ibu atau bapa buka <b>Kawalan → Peranti anak</b> di telefon mereka.</p>
+    <div class="seg" role="tablist" aria-label="Cara masuk">
+      <a role="tab" href="#/masuk-anak" class="${tab === "kod" ? "on" : ""}" aria-selected="${tab === "kod"}">🔑 Kod Keluarga</a>
+      <a role="tab" href="#/masuk-anak?cara=pin" class="${tab === "pin" ? "on" : ""}" aria-selected="${tab === "pin"}">👤 Nama keluarga + PIN</a>
+    </div>
+    <form data-f novalidate>
+      ${tab === "kod" ? `
+        <label class="f"><span>Kod Keluarga (6 huruf/nombor)</span><input class="input code-in" name="code" value="${esc((query.kod || "").toUpperCase().slice(0, 7))}" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="K7P-9QX" required></label>
+        <p class="small muted">Sambung sekali sahaja — selepas itu peranti ini terus masuk setiap kali dibuka. Semua adik-beradik boleh main di sini.</p>`
+      : `
+        <label class="f"><span>Nama keluarga</span><input class="input" name="family" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="contoh: keluarga-adib" required></label>
+        <label class="f"><span>PIN saya (4 nombor)</span><input class="input code-in" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="4" required></label>
+        <p class="small muted">Boleh guna di mana-mana peranti. Hanya profil kamu yang dibuka.</p>`}
+      <label class="f"><span>Nama peranti <small class="muted">(pilihan)</small></span><input class="input" name="label" maxlength="40" placeholder="contoh: Tablet Along"></label>
+      <div class="alert" data-err hidden></div>
+      <button class="btn block big lime" type="submit">Masuk 🚀</button>
+    </form>
+    <p class="center small" style="margin-top:14px"><a href="#/masuk">Ibu/bapa? Log masuk dengan emel</a></p>`);
+  formHandler(el, async (d) => {
+    if (tab === "kod") {
+      const code = d.code.replace(/[^a-z0-9]/gi, "");
+      if (code.length !== 6) throw new Error("Kod mesti 6 huruf/nombor.");
+      await store.connectDevice({ code, label: d.label });
+    } else {
+      if (!d.family.trim()) throw new Error("Sila isi nama keluarga.");
+      if (!/^\d{4}$/.test(d.pin)) throw new Error("PIN mesti 4 nombor.");
+      await store.connectDevice({ family: d.family, pin: d.pin, label: d.label });
+    }
+    toast(`Hai, ${store.activeChild?.name || "kawan"}! 👋 Peranti ini sudah disambung.`);
+    go("/app");
+  });
+}
+function deviceOnly(el, noKids) {
+  el.innerHTML = `<div class="wrap page"><section class="card pad-lg center device-only">
+    <div aria-hidden="true">${mascot("happy", 110, "bob")}</div>
+    ${noKids ? `<h1>Belum ada profil anak</h1><p class="lead">Minta ibu atau bapa tambah profil anak di telefon mereka, kemudian buka semula app ini.</p>
+      <button class="btn" data-reload>🔄 Semak semula</button>`
+    : `<h1>Ini peranti anak 🧒</h1><p class="lead">Mod Ibu Bapa tiada di peranti ini. Ibu atau bapa boleh lihat laporan dan tetapan di telefon sendiri (log masuk dengan emel).</p>
+      <a class="btn" href="#/app">🏠 Ke laman utama</a>`}
+  </section></div>`;
+  const r = el.querySelector("[data-reload]");
+  if (r) r.onclick = async () => { r.disabled = true; try { await store.load(); } catch (e) { toast(e.message); } render(); };
 }
 function signupPage(el, _p, query) {
   el.innerHTML = authFrame(`
@@ -965,8 +1031,11 @@ function restScreen(el, c) {
     <p class="lead">Hebat! Hari ini kamu sudah belajar selama <b>${fmtMin(usedToday(c.id))}</b>. Jom rehatkan mata.</p>
     <ul class="rest-ideas" aria-label="Idea aktiviti rehat"><li>💧 Minum air</li><li>📖 Baca buku</li><li>🤸 Bergerak & bermain di luar</li><li>🎨 Lukis di atas kertas</li></ul>
     <p class="small muted">Esok kita sambung lagi ya! Ibu atau bapa boleh menambah masa jika perlu.</p>
-    <button class="btn ghost" data-extend>🔒 Ibu bapa: tambah 15 minit</button>
+    ${store.device ? `<p class="small muted">Ibu bapa boleh tambah masa dari telefon mereka (Kawalan), kemudian tekan butang di bawah.</p><button class="btn ghost" data-recheck>🔄 Semak semula</button>`
+      : `<button class="btn ghost" data-extend>🔒 Ibu bapa: tambah 15 minit</button>`}
   </section></div>`;
+  const rc = el.querySelector("[data-recheck]");
+  if (rc) { rc.onclick = async () => { rc.disabled = true; try { await store.load(); } catch (e) { toast(e.message); } render(); }; return; }
   el.querySelector("[data-extend]").onclick = () => {
     let ch = makeChallenge();
     modal(`<h2 style="font-size:1.2rem">Pengesahan ibu bapa</h2><form data-x novalidate><label class="f"><span>Berapakah ${ch.a} × ${ch.b}?</span><input class="input" name="a" inputmode="numeric" autocomplete="off" maxlength="3"></label><div class="alert" data-err hidden></div><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" type="button" data-no>Batal</button><button class="btn sm" type="submit">Tambah 15 minit</button></div></form>`, { onMount: (m, close) => {
@@ -976,7 +1045,7 @@ function restScreen(el, c) {
       f.onsubmit = (e) => {
         e.preventDefault();
         if (!checkAnswer(ch, f.a.value)) { const er = m.querySelector("[data-err]"); er.textContent = "Jawapan kurang tepat."; er.hidden = false; return; }
-        extendToday(c.id, 15); close(); toast("+15 minit ditambah ✅"); render();
+        extendToday(c.id, 15); store.shareLimit(c.id, limitOf(c.id)); close(); toast("+15 minit ditambah ✅"); render();
       };
     } });
   };

@@ -39,7 +39,9 @@ export function levelUpCelebrate(level) {
 }
 const leveledUp = (gained, total) => { const L = levelInfo(total || 0); return total != null && gained != null && total - gained < L.start && L.level > 1 ? L.level : 0; };
 
-export const autoSpeakOn = () => localStorage.getItem("ppl_autospeak") !== "off";
+// Reading questions aloud is OFF unless a parent/child turns it on (the 🔊 button always works;
+// listening questions still play by themselves — they cannot be answered otherwise).
+export const autoSpeakOn = () => localStorage.getItem("ppl_autospeak") === "on";
 export const setAutoSpeak = (on) => localStorage.setItem("ppl_autospeak", on ? "on" : "off");
 
 const PRAISE = ["Hebat! 🎉", "Bagus! 🌟", "Pandai! 👏", "Betul! 🥳", "Syabas! 💖", "Terbaik! 🚀"];

@@ -40,7 +40,12 @@ Juga: **Cuba Terus** tanpa daftar (data dalam peranti; *Simpan ke akaun* meminda
 - **Mod Anak** — tema langit & laut; laman utama bermula dengan **Peta Pulau** (Pulau Nombor, Kata, Cerita, Arena Kuiz, Permainan, Sains) dilukis dalam SVG (`js/art.js`) bersama Pipi Panda & watak kawan. Navigasi besar *Utama · Main · Belajar · Ganjaran · Saya* (bar bawah di telefon/tablet, rel sisi di desktop). Navigasi disembunyikan semasa bermain (mod fokus). Tiada pautan luar, iklan atau pembelian. Bab Sekolah dan tahap games dipaparkan sebagai **laluan pasir berliku** (`js/trail.js`); skrin main mendapat latar pulau masing-masing. **Ganjaran** = Pulau Harta Karun (kemajuan ke pelekat seterusnya, kemajuan sebenar setiap lencana) dan sambutan pingat apabila lencana baharu diperoleh (`js/celebrate.js`) — hanya untuk usaha sebenar, tiada hadiah rawak.
 - **Mod Ibu Bapa** (`#/ibubapa`, butang 🔒 Ibu Bapa) — di belakang soalan dewasa; papan pemuka neutral dengan sidebar (menu lipat di telefon): Ringkasan, Laporan (mingguan/bulanan + CSV), Profil Anak, Kawalan, Zon Ibu, Akaun.
 - Semua angka papan pemuka dikira daripada percubaan & kemajuan yang benar-benar direkod (`js/analytics.js`); masa belajar hanya daripada aktiviti yang mempunyai tempoh.
-- **Had masa skrin** (`js/screentime.js`) — pilihan, mati secara lalai, per anak, dikira pada peranti ini sahaja; amaran 5 minit sebelum tamat, skrin rehat, ibu bapa boleh tambah 15 minit selepas pengesahan.
+- **Had masa skrin** (`js/screentime.js`) — pilihan, mati secara lalai, per anak, dikira pada setiap peranti; amaran 5 minit sebelum tamat, skrin rehat, ibu bapa boleh tambah 15 minit selepas pengesahan. Had yang ditetapkan ibu bapa turut dihantar ke peranti anak yang disambung.
+- **Peranti anak** (migrasi 0011–0012, Kawalan → 📱 Peranti anak) — anak guna telefon/tablet sendiri **tanpa emel & kata laluan ibu bapa**:
+  - **Kod Keluarga** — kod 6 aksara (sah 10 minit, sekali guna); peranti kekal tersambung, semua anak boleh main.
+  - **Nama keluarga + PIN** — PIN 4 nombor per anak; masuk di mana-mana peranti, hanya profil anak itu. 5 kali salah → dikunci 15 minit; cubaan berulang dari satu sumber disekat.
+  - Peranti anak hanya ada Mod Anak (tiada laporan, tetapan, Zon Ibu). Ia tidak memegang sesi Supabase — hanya token rawak (pelayan simpan hash SHA-256) yang disemak oleh fungsi `device_*` setiap kali, dan hanya data anak (kemajuan, Ulang Kaji, Kedai Pipi, lukisan) boleh dibaca/ditulis. Ibu bapa boleh lihat senarai peranti & putuskan bila-bila masa.
+- **Bacaan soalan** mati secara lalai (butang 🔊 sentiasa ada; soalan *dengar* tetap dimainkan). Anak boleh hidupkan di halaman **Saya → Bunyi & suara**.
 
 ## Jalankan secara lokal
 
@@ -90,9 +95,11 @@ Sekali sahaja:
 
 **Rollback:** Actions → pilih larian deploy terdahulu yang berjaya → *Re-run jobs* (atau `git revert` commit bermasalah dan push). Migrasi pangkalan data hanya menambah objek; jika perlu berpatah balik, nyahterbit aktiviti melalui halaman admin atau tulis migrasi pembetulan baharu — jangan sunting migrasi yang telah digunakan.
 
-## Deploy (Cloudflare Pages — ilmora.pages.dev, percuma)
+## Deploy (Cloudflare Pages — percuma)
 
-Workflow yang sama turut menyiarkan `_site` ke Cloudflare Pages apabila dua *repository secret* ditetapkan (tanpa secret, langkah ini dilangkau):
+**Sekarang:** <https://ilmora-my.pages.dev> ialah projek Pages `ilmora-my` (akaun Cloudflare pemilik) yang mengandungi satu `_worker.js` kecil: ia menghidangkan laman GitHub Pages di atas (yang dibina & diuji setiap push), jadi ia sentiasa terkini tanpa token. Supabase → *Authentication → URL Configuration*: tambah `https://ilmora-my.pages.dev` dalam *Redirect URLs*.
+
+**Pilihan (deploy terus):** workflow yang sama turut menyiarkan `_site` ke Cloudflare Pages apabila dua *repository secret* ditetapkan (tanpa secret, langkah ini dilangkau):
 
 1. Cloudflare → **My Profile → API Tokens → Create Token** → templat **Edit Cloudflare Workers** *atau* token khusus dengan kebenaran **Account → Cloudflare Pages → Edit** sahaja.
 2. GitHub → **Settings → Secrets and variables → Actions → New repository secret**: `CLOUDFLARE_API_TOKEN` (token tadi) dan `CLOUDFLARE_ACCOUNT_ID` (Cloudflare dashboard → Workers & Pages → *Account ID* di sebelah kanan).
@@ -110,6 +117,8 @@ Suara peranti (Web Speech) selalunya berbunyi seperti robot, terutama apabila te
 3. *APIs & Services → Credentials → Create credentials → API key* → *Edit* → **API restrictions: Cloud Text-to-Speech API sahaja**.
 4. GitHub repo → *Settings → Secrets and variables → Actions → New repository secret*: `GOOGLE_TTS_API_KEY` = kunci tadi. (Jangan sesekali letak kunci ini dalam `config.js` atau kod pelayar.)
 5. *Actions → Deploy to GitHub Pages → Run workflow*. Larian pertama menjana ~5,000 klip (~173k aksara — dalam kuota percuma WaveNet ~1 juta aksara/bulan; semak harga terkini). Klip disimpan dalam cache Actions, jadi deploy seterusnya hanya menjana ayat baharu.
+
+**Tanpa Google Cloud — rakam dengan Gemini (AI Studio, percuma):** ikut [`docs/audio-gemini/README.md`](docs/audio-gemini/README.md). 25 kumpulan skrip (507 baris: pujian Pipi, soalan dengar, buku cerita) + arahan gaya suara; muat naik rakaman ke `audio-src/gemini/`, kemudian `node scripts/import-gemini-audio.mjs audio-src/gemini/*.wav` memotongnya pada jeda kepada `audio/<kunci>.mp3`.
 
 Suara: `ms-MY-Wavenet-A` (perempuan) & `en-US-Neural2-F` (perempuan). Tukar melalui *Variables* `TTS_VOICE_MS` / `TTS_VOICE_EN`. Senarai ayat penuh: `npm run audio:dry -- --csv skrip-audio.csv`. Jana secara lokal: `GOOGLE_TTS_API_KEY=… npm run audio`.
 

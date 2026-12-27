@@ -1,7 +1,8 @@
 // Kids Mode pages: Learning Journey ("Belajar") and the child's own profile ("Saya").
 // Everything shown comes from the child's recorded progress; no personal details beyond nickname & avatar.
 import { store, STICKERS, STARS_PER_STICKER } from "../store.js";
-import { esc, toast } from "../util.js";
+import { esc, toast, isSoundOn, setSound, stopSpeak } from "../util.js";
+import { autoSpeakOn, setAutoSpeak } from "../engine.js";
 import { mascot } from "../mascot.js";
 import { levelInfo, levelTitle } from "../progression.js";
 import { SUBJECTS, YEARS, gradeOf, gradeLabel, topics } from "../school/curriculum.js";
@@ -93,7 +94,27 @@ export function mePage(el) {
       ${store.children.map((k) => `<button class="player ${k.id === c.id ? "on" : ""}" data-use="${k.id}" ${k.id === c.id ? 'aria-current="true"' : ""}><span aria-hidden="true">${esc(k.avatar || "🧒")}</span>${esc(k.name)}</button>`).join("")}
     </div></div>` : ""}
     <div class="card me-pipi"><div>${mascot("cheer", 110, "bob")}</div><div><h2>Pipi Panda</h2><p class="muted">Hias Pipi dengan aksesori dari Kedai Pipi menggunakan bintang kamu!</p><a class="btn" href="#/ganjaran">🛍️ Ke Kedai Pipi</a></div></div>
+    <div class="card me-sound">
+      <h2>🔊 Bunyi & suara</h2>
+      <label class="switch"><input type="checkbox" data-me-speak ${autoSpeakOn() ? "checked" : ""}><span><b>Bacakan soalan untuk saya</b><small>Tutup = senyap. Tekan butang 🔊 pada soalan bila-bila masa untuk dengar.</small></span></label>
+      <label class="switch"><input type="checkbox" data-me-sound ${isSoundOn() ? "checked" : ""}><span><b>Kesan bunyi</b><small>Bunyi betul/salah & sambutan</small></span></label>
+    </div>
+    ${store.device ? (() => { const d = store.deviceInfo() || {}; return `<div class="card device-card">
+      <h2>📱 Peranti ini</h2>
+      <p class="muted"><b>${esc(d.label || "Peranti anak")}</b> · ${d.method === "pin" ? "masuk dengan PIN" : "disambung dengan Kod Keluarga"}. Kemajuan disimpan dalam akaun keluarga.</p>
+      <button class="btn ghost sm" data-unlink>🔌 Putuskan peranti ini</button>
+    </div>`; })() : ""}
   </div>`;
+  el.querySelector("[data-me-speak]").onchange = (e) => { setAutoSpeak(e.target.checked); if (!e.target.checked) stopSpeak(); toast(e.target.checked ? "Soalan akan dibacakan 🔊" : "Senyap 🔇"); };
+  el.querySelector("[data-me-sound]").onchange = (e) => setSound(e.target.checked);
+  const ul = el.querySelector("[data-unlink]");
+  if (ul) ul.onclick = async () => {
+    if (!ul.dataset.sure) { ul.dataset.sure = "1"; ul.textContent = "Tekan sekali lagi untuk putuskan (perlu kod baharu untuk masuk semula)"; return; }
+    ul.disabled = true;
+    await store.signOut();
+    toast("Peranti diputuskan 🔌");
+    location.hash = "/masuk-anak";
+  };
   el.querySelectorAll("[data-use]").forEach((b) => (b.onclick = () => {
     if (b.dataset.use === c.id) return;
     store.setActiveChild(b.dataset.use);

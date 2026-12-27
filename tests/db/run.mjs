@@ -246,6 +246,118 @@ try {
     assert.equal(psql(`select count(*) from public.children where parent_id <> '${D}'`), others, "other families untouched");
     assert.equal(psql(`select count(*) from auth.users where id in ('${A}', '${B}')`), "2");
   });
+  // ---------------------------------------------------------------- child devices (migration 0011)
+  const F = psql(`insert into auth.users (email) values ('f@t.my') returning id`);
+  const kidF1 = psql(`insert into public.children (name, age) values ('Along', 9) returning id`, { as: F });
+  const kidF2 = psql(`insert into public.children (name, age) values ('Angah', 7) returning id`, { as: F });
+  const json = (sql, as) => JSON.parse(psql(sql, { as }));
+  let devAll, devPin;
+  t("devices: tables are not reachable through the API (anon or parent)", () => {
+    for (const tb of ["family_logins", "child_pins", "device_link_codes", "child_devices", "device_auth_failures"]) {
+      denied(`select * from public.${tb}`, null, /permission denied/);
+      denied(`select * from public.${tb}`, F, /permission denied/);
+    }
+    denied(`select public.dev_new_token('${F}', 'x', null, 'kod')`, null, /permission denied/);
+    denied(`select public.attempt_core('${F}', '${kidF1}', 'game:bijak-sifir:0', 10, 10, null, null, true)`, null, /permission denied/);
+  });
+  t("devices: anon cannot make codes, set names/PINs or list devices", () => {
+    for (const s of ["public.create_link_code()", "public.set_family_name('x')", `public.set_child_pin('${kidF1}', '5831')`, "public.list_child_devices()"])
+      denied(`select ${s}`, null, /permission denied/);
+  });
+  t("Kod Keluarga: 6-char code, single use, connects all children; wrong codes refused", () => {
+    const { code } = json(`select public.create_link_code()`, F);
+    assert.match(code, /^[A-HJKMNP-Z2-9]{6}$/);
+    assert.equal(json(`select public.redeem_link_code('ZZZZZZ', 'x')`, null).error, "invalid_code");
+    const r = json(`select public.redeem_link_code('${code.slice(0, 3)}-${code.slice(3).toLowerCase()}', 'Tablet Along')`, null);
+    assert.equal(r.ok, true); assert.equal(r.token.length, 64); assert.equal(r.child_id, null);
+    devAll = r.token;
+    assert.equal(json(`select public.redeem_link_code('${code}', 'again')`, null).error, "invalid_code", "single use");
+    const load = json(`select public.device_load('${devAll}')`, null);
+    assert.equal(load.children.length, 2);
+    assert.ok(!("parent_id" in load.children[0]));
+    assert.equal(psql(`select token_hash = public.dev_hash('${devAll}') from public.child_devices where label = 'Tablet Along'`), "t", "only the hash is stored");
+  });
+  t("Kod Keluarga: an expired code is refused", () => {
+    const { code } = json(`select public.create_link_code()`, F);
+    psql(`update public.device_link_codes set expires_at = now() - interval '1 second' where code_hash = public.dev_hash('${code}')`);
+    assert.equal(json(`select public.redeem_link_code('${code}')`, null).error, "invalid_code");
+  });
+  t("PIN: family name unique & validated; weak / duplicate sibling PINs refused", () => {
+    assert.equal(json(`select public.set_family_name(' Keluarga-Fa ')`, F).family_name, "keluarga-fa");
+    fails(`select public.set_family_name('keluarga-fa')`, A, /family_name_taken/);
+    fails(`select public.set_family_name('a b')`, A, /invalid_family_name/);
+    fails(`select public.set_child_pin('${kidF1}', '1111')`, F, /weak_pin/);
+    fails(`select public.set_child_pin('${kidF1}', '12a4')`, F, /weak_pin/);
+    psql(`select public.set_child_pin('${kidF1}', '5831')`, { as: F });
+    fails(`select public.set_child_pin('${kidF2}', '5831')`, F, /pin_in_use/);
+    psql(`select public.set_child_pin('${kidF2}', '7402')`, { as: F });
+    denied(`select public.set_child_pin('${kidF1}', '9157')`, A, /child_not_found/);
+    assert.equal(json(`select public.get_family_login()`, F).pins.length, 2);
+  });
+  t("PIN: sign-in gives a device for that child only", () => {
+    const r = json(`select public.family_pin_login('KELUARGA-FA', '7402', 'Telefon Angah')`, null);
+    assert.equal(r.ok, true); assert.equal(r.child_id, kidF2);
+    devPin = r.token;
+    const load = json(`select public.device_load('${devPin}')`, null);
+    assert.deepEqual(load.children.map((c) => c.id), [kidF2]);
+    denied(`select public.device_record_attempt('${devPin}', '${kidF1}', 'game:bijak-sifir:0', 10, 10, ${quiz(10)}, 30000)`, null, /child_not_found/);
+    denied(`select public.device_kv_get('${devPin}', 'shop:${kidF1}')`, null, /key_not_allowed/);
+  });
+  t("PIN: 5 wrong tries lock the family for 15 minutes (correct PIN refused while locked)", () => {
+    psql(`delete from public.device_auth_failures`);
+    for (let i = 0; i < 4; i++) assert.equal(json(`select public.family_pin_login('keluarga-fa', '000${i}')`, null).error, "invalid_login");
+    assert.equal(json(`select public.family_pin_login('keluarga-fa', '0009')`, null).error, "locked");
+    assert.equal(json(`select public.family_pin_login('keluarga-fa', '7402')`, null).error, "locked");
+    psql(`update public.family_logins set locked_until = null where parent_id = '${F}'`);
+    psql(`delete from public.device_auth_failures`);
+    assert.equal(json(`select public.family_pin_login('keluarga-fa', '7402')`, null).ok, true);
+  });
+  t("devices: repeated failures from one source are throttled (counters survive the refusal)", () => {
+    psql(`delete from public.device_auth_failures`);
+    for (let i = 0; i < 10; i++) json(`select public.redeem_link_code('AAAAA${i}')`, null);
+    assert.equal(psql(`select count(*) from public.device_auth_failures`), "10");
+    const { code } = json(`select public.create_link_code()`, F);
+    assert.equal(json(`select public.redeem_link_code('${code}')`, null).error, "too_many");
+    assert.equal(json(`select public.family_pin_login('keluarga-fa', '7402')`, null).error, "too_many");
+    psql(`delete from public.device_auth_failures`);
+  });
+  t("devices: attempts are scored by the server; kv limited to the child's own keys", () => {
+    const r = json(`select public.device_record_attempt('${devAll}', '${kidF1}', 'game:bijak-sifir:0', 10, 10, ${quiz(10)}, 30000)`, null);
+    assert.equal(r.stars, 3);
+    denied(`select public.device_record_attempt('${devAll}', '${kidF1}', 'game:bijak-sifir:0', 10, 10, ${quiz(10, 3)}, 30000)`, null, /score_mismatch|invalid|22023/);
+    denied(`select public.device_record_attempt('${devAll}', '${childA}', 'game:bijak-sifir:0', 10, 10, ${quiz(10)}, 30000)`, null, /child_not_found/);
+    assert.equal(json(`select public.device_attempts('${devAll}', '${kidF1}', 5)`, null).length, 1);
+    psql(`select public.device_kv_set('${devAll}', 'shop:${kidF1}', '{"coins":3}')`, { as: null });
+    assert.equal(json(`select public.device_kv_get('${devAll}', 'shop:${kidF1}')`, null).coins, 3);
+    assert.equal(psql(`select count(*) from public.user_kv where user_id = '${F}' and key = 'shop:${kidF1}'`), "1", "saved in the family's data");
+    psql(`insert into public.user_kv (key, value) values ('planner:syukur', '{"secret":1}')`, { as: F });
+    denied(`select public.device_kv_get('${devAll}', 'planner:syukur')`, null, /key_not_allowed/);
+    denied(`select public.device_kv_set('${devAll}', 'shop:${childA}', '{}')`, null, /key_not_allowed/);
+  });
+  t("devices: screen-time limit set by the parent is readable, not writable (0012)", () => {
+    psql(`insert into public.user_kv (key, value) values ('screen:${kidF1}', '{"limit":30}')`, { as: F });
+    assert.equal(json(`select public.device_kv_get('${devAll}', 'screen:${kidF1}')`, null).limit, 30);
+    denied(`select public.device_kv_set('${devAll}', 'screen:${kidF1}', '{"limit":0}')`, null, /key_not_allowed/);
+    denied(`select public.device_kv_get('${devPin}', 'screen:${kidF1}')`, null, /key_not_allowed/);
+  });
+  t("devices: parent lists and disconnects; other parents cannot; disconnected token refused", () => {
+    const list = json(`select public.list_child_devices()`, F);
+    assert.ok(list.length >= 2 && !("token_hash" in list[0]));
+    assert.equal(json(`select public.list_child_devices()`, A).length, 0);
+    const id = list.find((d) => d.label === "Tablet Along").id;
+    psql(`select public.revoke_child_device('${id}')`, { as: A });   // not A's device: nothing happens
+    json(`select public.device_load('${devAll}')`, null);
+    psql(`select public.revoke_child_device('${id}')`, { as: F });
+    denied(`select public.device_load('${devAll}')`, null, /device_revoked/);
+    denied(`select public.device_load('${"0".repeat(64)}')`, null, /device_revoked/);
+  });
+  t("devices: removing a child's PIN ends its PIN sign-ins; deleting the account removes everything", () => {
+    psql(`select public.set_child_pin('${kidF2}', null)`, { as: F });
+    denied(`select public.device_load('${devPin}')`, null, /device_revoked/);
+    psql(`select public.delete_my_account()`, { as: F });
+    for (const tb of ["family_logins", "child_pins", "device_link_codes", "child_devices"])
+      assert.equal(psql(`select count(*) from public.${tb} where parent_id = '${F}'`), "0", tb);
+  });
 } catch (e) {
   results.push([false, "setup", e.message.split("\n").slice(0, 4).join(" | ")]);
 } finally {

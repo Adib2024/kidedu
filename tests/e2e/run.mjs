@@ -533,6 +533,73 @@ await scenario("cloud mode: signup, child, progress & data sync, re-login on cle
   assert.equal(await b.eval("document.querySelector('[data-g=\"0\"]').value"), "Keluarga sihat");
 });
 
+await scenario("child devices: Kod Keluarga connects a kids-only device; family name + PIN opens one child; parent disconnects", async (b) => {
+  await b.goto(CLOUD + "#/daftar");
+  await b.eval("localStorage.setItem('ppl_autospeak','off')");
+  await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.name.value='Ibu Peranti'; f.email.value='peranti@e2e.my'; f.password.value='rahsia123'; f.requestSubmit();})()`);
+  await b.wait(1200);
+  await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.name.value='Along'; f.requestSubmit();})()`);
+  await b.wait(1000);
+  const parent = [...sb.db.users.values()].find((e) => e.user.email === "peranti@e2e.my").user.id;
+  sb.db.children.push({ id: "0f0f0f0f-0000-4000-8000-00000000a002", name: "Angah", avatar: "🦊", parent_id: parent, created_at: new Date().toISOString() });
+  await b.goto("about:blank"); await b.goto(CLOUD + "#/app"); await b.wait(900);
+  // parent: Kawalan → make a code, set family name + PIN for Angah
+  await openParent(b, "/kawalan");
+  await b.waitFor("[data-devices] [data-code]");
+  await b.click("[data-code]");
+  await b.waitFor(".link-code .code");
+  const code = (await b.text(".link-code .code")).trim();
+  assert.match(code, /^[A-Z2-9]{3}-[A-Z2-9]{3}$/);
+  await b.waitFor("[data-fam]");
+  await b.eval(`(()=>{const f=document.querySelector('[data-fam]'); f.family.value='Keluarga-E2E'; f.requestSubmit();})()`);
+  await b.waitFor("[data-pin='0f0f0f0f-0000-4000-8000-00000000a002']");
+  await b.eval(`(()=>{const f=document.querySelector("[data-pin='0f0f0f0f-0000-4000-8000-00000000a002']"); f.pin.value='1234'; f.requestSubmit();})()`);
+  await b.wait(400);
+  assert.match(await b.text("#toast"), /tidak terlalu mudah/, "weak PIN refused");
+  await b.eval(`(()=>{const f=document.querySelector("[data-pin='0f0f0f0f-0000-4000-8000-00000000a002']"); f.pin.value='5831'; f.requestSubmit();})()`);
+  await b.wait(600);
+  assert.equal(sb.db.pins.length, 1);
+  // child's tablet: a clean device enters the code
+  await b.eval("localStorage.clear(); sessionStorage.clear()");
+  await b.goto("about:blank"); await b.goto(CLOUD + "#/masuk");
+  await b.click(".kid-login-link");
+  await b.waitFor("[data-f] [name=code]");
+  await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.code.value='ZZZ-ZZZ'; f.requestSubmit();})()`);
+  await b.wait(500);
+  assert.match(await b.text("[data-err]"), /Kod tidak sah/);
+  await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.code.value=${JSON.stringify(code.toLowerCase())}; f.label.value='Tablet Along'; f.requestSubmit();})()`);
+  await b.wait(1200);
+  assert.equal(await b.eval("location.hash"), "#/app");
+  assert.equal(await b.exists(".parent-btn"), false, "no Parent Mode button on a child device");
+  assert.equal(await b.eval("localStorage.getItem('ppl_sb_session')"), null, "no parent session on the device");
+  await b.hash("/ibubapa");
+  await b.waitFor(".device-only");
+  assert.match(await b.text(".device-only"), /Mod Ibu Bapa tiada/);
+  await b.hash("/saya");
+  await b.waitFor(".players");
+  assert.match(await b.text(".players"), /Angah/, "Kod Keluarga device sees every child");
+  assert.match(await b.text(".device-card"), /Tablet Along/);
+  // progress made on the device is saved in the family account
+  await b.hash("/peta/awan-imaginasi?s=0");
+  await b.eval(`(async()=>{ for (const e of [...document.querySelectorAll('.target')].map(x=>x.dataset.t)) { [...document.querySelectorAll('.scene .it')].find(x=>x.textContent===e).click(); await new Promise(r=>setTimeout(r,120)); } })()`);
+  await b.wait(1500);
+  assert.ok([...sb.db.progress.values()].some((r) => r.parent_id === parent), "attempt saved for the family");
+  // parent disconnects the tablet → the device is told and sent to the child login
+  sb.db.devices = sb.db.devices.filter((d) => d.label !== "Tablet Along");
+  await b.goto("about:blank"); await b.goto(CLOUD + "#/app"); await b.wait(1200);
+  assert.match(await b.eval("location.hash"), /#\/(masuk-anak|masuk)/);
+  assert.equal(await b.eval("localStorage.getItem('ppl_device')"), null);
+  // PIN sign-in on another device: only that child
+  await b.goto(CLOUD + "#/masuk-anak?cara=pin"); await b.wait(500);
+  await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.family.value='keluarga-e2e'; f.pin.value='0000'; f.requestSubmit();})()`);
+  await b.wait(500);
+  assert.match(await b.text("[data-err]"), /Nama keluarga atau PIN salah/);
+  await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.pin.value='5831'; f.requestSubmit();})()`);
+  await b.wait(1200);
+  assert.match(await b.text(".child-chip"), /Angah/);
+  assert.equal(await b.eval("import('/js/store.js').then(m => m.store.children.length)"), 1, "PIN device sees only that child");
+}, { allow: /status of (400|401|403) .*rpc\/(device_|set_child_pin)/ });
+
 await scenario("cloud mode: expired session sends the user to login (no silent failures)", async (b) => {
   await b.goto(CLOUD + "#/daftar");
   await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.name.value='Sesi'; f.email.value='sesi@e2e.my'; f.password.value='rahsia123'; f.requestSubmit();})()`);
@@ -1063,7 +1130,7 @@ await scenario("Kids Mode nav, locked Parent Mode with real metrics, focus while
 }, { gate: true });
 
 // ------------------------------------------------------------------ layout
-const ROUTES = ["/sekolah", "/sekolah?t=6&s=bm", "/sekolah/bab/mat/4/koordinat", "/sekolah/main/en/1/sentences-1/latihan", "/sekolah/main/mat/2/darab-asas/masa", "/sekolah/ulang-kaji", "/sekolah/pintar", "/sekolah/harian", "/sekolah/cetak/mat/5/purata", "/sekolah?t=5&s=sai", "/sekolah/main/en/3/listen-3/latihan", "/sekolah/main/sai/6/kelajuan/latihan", "/privasi", "/admin", "/app", "/games", "/games/bijak-sifir", "/peta", "/peta/rumah-pokok", "/buku", "/buku/oyen-berkongsi", "/worksheet", "/worksheet/meet-letter", "/pensel", "/pensel/colour-object", "/pensel/bentuk-warna", "/zon-ibu", "/ibu", "/ibu/emosi-ibu", "/ibu/ibu-okay", "/ibu/impian-ibu", "/planner", "/planner/tabiat", "/planner/jadual", "/planner/menu", "/planner/tenang", "/tips", "/tips/masa-skrin", "/ganjaran", "/laporan", "/tetapan", "/anak", "/belajar", "/saya", "/ibubapa", "/kawalan", "/tiada"];
+const ROUTES = ["/sekolah", "/sekolah?t=6&s=bm", "/sekolah/bab/mat/4/koordinat", "/sekolah/main/en/1/sentences-1/latihan", "/sekolah/main/mat/2/darab-asas/masa", "/sekolah/ulang-kaji", "/sekolah/pintar", "/sekolah/harian", "/sekolah/cetak/mat/5/purata", "/sekolah?t=5&s=sai", "/sekolah/main/en/3/listen-3/latihan", "/sekolah/main/sai/6/kelajuan/latihan", "/privasi", "/admin", "/app", "/games", "/games/bijak-sifir", "/peta", "/peta/rumah-pokok", "/buku", "/buku/oyen-berkongsi", "/worksheet", "/worksheet/meet-letter", "/pensel", "/pensel/colour-object", "/pensel/bentuk-warna", "/zon-ibu", "/ibu", "/ibu/emosi-ibu", "/ibu/ibu-okay", "/ibu/impian-ibu", "/planner", "/planner/tabiat", "/planner/jadual", "/planner/menu", "/planner/tenang", "/tips", "/tips/masa-skrin", "/ganjaran", "/laporan", "/tetapan", "/anak", "/belajar", "/saya", "/ibubapa", "/kawalan", "/masuk-anak", "/tiada"];
 for (const width of [360, 1280]) {
   await scenario(`no horizontal overflow on ${ROUTES.length} routes at ${width}px`, async (b) => {
     await guest(b);

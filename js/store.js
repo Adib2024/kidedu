@@ -187,6 +187,14 @@ const SERVER_ERR = {
   child_not_found: "Profil anak tidak dijumpai. Muat semula halaman.",
   score_mismatch: "Keputusan tidak sah dan tidak disimpan.",
   answers_required: "Keputusan tidak lengkap dan tidak disimpan.",
+  no_children: "Tambah profil anak dahulu.",
+  too_many_codes: "Sudah ada 5 kod aktif. Tunggu 10 minit atau guna kod yang ada.",
+  family_name_taken: "Nama keluarga ini sudah digunakan. Cuba nama lain.",
+  invalid_family_name: "Nama keluarga: 3–30 huruf kecil, nombor atau tanda sempang (-).",
+  weak_pin: "PIN mesti 4 digit dan tidak terlalu mudah (contoh: bukan 1234 atau 1111).",
+  pin_in_use: "PIN ini sudah digunakan oleh adik-beradik lain. Pilih PIN berbeza.",
+  device_revoked: "Peranti ini telah diputuskan.",
+  key_not_allowed: "Data ini hanya untuk ibu bapa.",
 };
 
 // =====================================================================
@@ -394,6 +402,113 @@ const cloud = {
   },
 };
 
+// =====================================================================
+// Child device backend (migration 0011): a phone/tablet connected with a Kod Keluarga or a family name + PIN.
+// It has no Supabase session — only a random device token, checked by the server on every call. It can play
+// and save progress for the family's children (or the one child it signed in as) and nothing else.
+// =====================================================================
+const DEV = "ppl_device";
+const DEV_KEY = /^(review|shop|gallery):[0-9a-f-]{36}$/;   // saved on the server; anything else stays on the device
+const devLocal = (key) => `ppl_devkv:${key}`;
+async function anonRpc(fn, body) {
+  const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: CFG.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) {
+    const e = new Error(SERVER_ERR[j?.message] || j?.message || `Ralat pelayan (${r.status})`);
+    e.code = j?.message;
+    throw e;
+  }
+  return j;
+}
+const device = {
+  _token: () => ls.get(DEV)?.token,
+  async _rpc(fn, body) {
+    try { return await anonRpc(fn, { p_token: this._token(), ...body }); }
+    catch (e) { if (e.code === "device_revoked") onDeviceRevoked(); throw e; }
+  },
+  async session() {
+    const d = ls.get(DEV);
+    return d?.token ? { id: "device", name: d.label || "Peranti anak", email: "", device: true } : null;
+  },
+  async loadAll() {
+    const r = await this._rpc("device_load", {});
+    const progress = {};
+    for (const row of r.progress || []) (progress[row.child_id] ||= {})[row.activity_id] = row;
+    ls.set(DEV, { ...ls.get(DEV), label: r.device?.label, child: r.device?.child_id || null, method: r.device?.method });
+    // daily screen-time limits set by the parent follow the child to this device
+    await Promise.all((r.children || []).map(async (c) => {
+      try { const v = await anonRpc("device_kv_get", { p_token: this._token(), p_key: `screen:${c.id}` }); if (v) applyLimit(c.id, v); } catch {}
+    }));
+    return { children: r.children || [], progress, xp: r.xp || {} };
+  },
+  async recordAttempt(_u, p) {
+    const quiz = Array.isArray(p.answers);
+    const body = {
+      p_child: p.childId, p_activity: p.activityId,
+      p_score: quiz ? p.score : p.category === "rutin" ? 1 : p.stars,
+      p_total: quiz ? p.total : p.category === "rutin" ? 1 : 3,
+      p_answers: quiz ? p.answers : null,
+      p_duration_ms: p.durationMs ?? null,
+    };
+    const r = await this._rpc("device_record_attempt", body);
+    return { progress: r.progress, xp: r.xp, stars: r.stars, totalXp: r.total_xp, attempt: { ...r.progress, stars: r.stars, xp: r.xp, answers: body.p_answers, score: body.p_score, total: body.p_total, created_at: new Date().toISOString() } };
+  },
+  attempts(_u, childId, limit = 200) { return this._rpc("device_attempts", { p_child: childId, p_limit: limit }); },
+  async kvGet(_u, key) {
+    if (!DEV_KEY.test(key)) return ls.get(devLocal(key)) ?? undefined;
+    return (await this._rpc("device_kv_get", { p_key: key })) ?? undefined;
+  },
+  async kvSet(_u, key, value) {
+    if (!DEV_KEY.test(key)) { if (value === undefined) ls.del(devLocal(key)); else ls.set(devLocal(key), value); return; }
+    await this._rpc("device_kv_set", { p_key: key, p_value: value === undefined ? null : value });
+  },
+  async kvDeletePrefix() {},
+  async signOut() {
+    const t = this._token();
+    ls.del(DEV);
+    if (t) await anonRpc("device_forget", { p_token: t }).catch(() => {});
+  },
+  _parentOnly() { return Promise.reject(new Error("Hanya ibu bapa boleh buat ini (log masuk dengan emel).")); },
+  addChild() { return this._parentOnly(); },
+  updateChild() { return this._parentOnly(); },
+  removeChild() { return this._parentOnly(); },
+  deleteAccount() { return this._parentOnly(); },
+  resetPassword() { return this._parentOnly(); },
+};
+function applyLimit(childId, v) {
+  try {
+    const k = `ppl_st_${childId}`;
+    const cur = JSON.parse(localStorage.getItem(k) || "null") || { limit: 0, extra: {} };
+    localStorage.setItem(k, JSON.stringify({ ...cur, limit: Number(v.limit) || 0, extra: { ...(cur.extra || {}), ...(v.extra || {}) } }));
+  } catch {}
+}
+
+const DEVICE_ERR = {
+  invalid_code: "Kod tidak sah atau sudah tamat. Minta ibu bapa jana kod baharu.",
+  invalid_login: "Nama keluarga atau PIN salah.",
+  locked: "Terlalu banyak cubaan salah. Cuba lagi selepas 15 minit, atau minta ibu bapa guna Kod Keluarga.",
+  too_many: "Terlalu banyak cubaan. Tunggu 10 minit dan cuba lagi.",
+};
+
+let deviceRevokedHandled = false;
+function onDeviceRevoked() {
+  if (deviceRevokedHandled) return;
+  deviceRevokedHandled = true;
+  ls.del(DEV);
+  be = cloud;
+  store.user = null;
+  store.children = [];
+  store.progress = {};
+  kvCache.clear();
+  toastLater("Peranti ini telah diputuskan oleh ibu bapa. Sambung semula dengan kod baharu.");
+  location.hash = "/masuk-anak";
+  store.emit();
+}
+
 let sessionExpiredHandled = false;
 function onSessionExpired() {
   if (sessionExpiredHandled || !store.user) return;
@@ -420,7 +535,7 @@ function forgetSeen(childId) {
 // "Cuba Terus": in a Supabase build, a family can try Ilmora without signing up. The trial lives on this
 // device only (demo backend) until they create an account and move it across (store.importTrial).
 const TRIAL = "ppl_trial";
-let be = CLOUD && ls.get(TRIAL) ? demo : CLOUD ? cloud : demo;
+let be = CLOUD && ls.get(DEV)?.token ? device : CLOUD && ls.get(TRIAL) ? demo : CLOUD ? cloud : demo;
 const listeners = new Set();
 const kvCache = new Map();
 const kvTimers = new Map();
@@ -435,6 +550,8 @@ export const store = {
   mode: CLOUD ? "cloud" : "demo",
   /** True while a Supabase build is running a device-only trial (Cuba Terus). */
   get trial() { return CLOUD && be === demo; },
+  /** True on a child's own phone/tablet connected with a Kod Keluarga or family name + PIN (no Parent Mode). */
+  get device() { return CLOUD && be === device; },
   user: null,
   children: [],
   progress: {},
@@ -502,9 +619,41 @@ export const store = {
   },
   async signOut() {
     await be.signOut();
+    if (be === device) be = cloud;
     this._leaveTrial();
     this._resetLocal();
   },
+
+  // ----- child devices (migration 0011) -----
+  /** Connect this device: { code } (Kod Keluarga) or { family, pin } (child's own PIN). */
+  async connectDevice({ code, family, pin, label }) {
+    if (!CLOUD) throw new Error("Hanya untuk versi awan.");
+    if (this.user && !this.trial) throw new Error("Peranti ini sedang log masuk sebagai ibu bapa. Log keluar dahulu.");
+    const name = (label || "").trim() || "Peranti anak";
+    const r = code != null
+      ? await anonRpc("redeem_link_code", { p_code: code, p_label: name })
+      : await anonRpc("family_pin_login", { p_family: family, p_pin: pin, p_label: name });
+    if (!r?.ok) throw new Error(DEVICE_ERR[r?.error] || "Tidak dapat disambung. Cuba lagi.");
+    ls.set(DEV, { token: r.token, label: name, child: r.child_id || null });
+    if (this.trial) ls.del(TRIAL); // the trial (if any) stays on the device, untouched
+    be = device;
+    deviceRevokedHandled = false;
+    this.user = await device.session();
+    await this.load();
+    if (r.child_id) this.setActiveChild(r.child_id);
+    this.emit();
+    return this.user;
+  },
+  deviceInfo() { return be === device ? ls.get(DEV) : null; },
+  // parent side (signed-in parent, cloud)
+  createLinkCode() { return cloud._rest("rpc/create_link_code", { method: "POST", body: {} }); },
+  familyLogin() { return cloud._rest("rpc/get_family_login", { method: "POST", body: {} }); },
+  setFamilyName(name) { return cloud._rest("rpc/set_family_name", { method: "POST", body: { p_name: name } }); },
+  setChildPin(childId, pin) { return cloud._rest("rpc/set_child_pin", { method: "POST", body: { p_child: childId, p_pin: pin || null } }); },
+  childDevices() { return cloud._rest("rpc/list_child_devices", { method: "POST", body: {} }); },
+  revokeDevice(id) { return cloud._rest("rpc/revoke_child_device", { method: "POST", body: { p_id: id } }); },
+  /** The parent's screen-time choice for a child, shared with that child's connected devices. */
+  shareLimit(childId, cfg) { if (be === cloud && this.user) this.setKv(`screen:${childId}`, cfg, { immediate: true }); },
 
   // ----- Cuba Terus (trial without an account; Supabase builds) -----
   /** Start a device-only trial with one child profile. */
