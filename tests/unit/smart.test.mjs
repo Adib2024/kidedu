@@ -56,3 +56,23 @@ test("learning profile uses only recorded data", () => {
   assert.equal(p.trend.delta, 20);
   assert.ok(p.when.band && p.when.day);
 });
+
+test("trail path goes through every node centre", async () => {
+  const { smoothPath } = await import("../../js/trail.js");
+  const d = smoothPath([[10, 10], [50, 60], [20, 110]]);
+  assert.match(d, /^M10 10 C.* 50 60 C.* 20 110$/);
+  assert.equal(smoothPath([]), "");
+});
+
+test("badges: first look only records; later only new ones are celebrated; progress counts real rows", async () => {
+  const { newBadges } = await import("../../js/celebrate.js");
+  const { BADGES, badgeProgress } = await import("../../js/badges.js");
+  assert.deepEqual(newBadges(null, ["first", "s10"]), []);
+  assert.deepEqual(newBadges(["first"], ["first", "s10"]), ["s10"]);
+  const rows = [{ activity_id: "game:bijak-sifir:0", category: "games", stars: 3 }, { activity_id: "buku:siput-laju", category: "buku", stars: 2 }];
+  const by = (id) => BADGES.find((b) => b.id === id);
+  assert.deepEqual(badgeProgress(by("s10"), rows, 5), [5, 10]);
+  assert.deepEqual(badgeProgress(by("reader"), rows, 5), [1, 5]);
+  assert.deepEqual(badgeProgress(by("math"), rows, 5), [1, 5]);
+  assert.equal(badgeProgress(by("perfect"), rows, 5), null);
+});

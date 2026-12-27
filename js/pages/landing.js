@@ -6,6 +6,7 @@ import { GAME_CATS } from "../data/games-more.js";
 import { SUBJECTS, YEARS, topics } from "../school/curriculum.js";
 import { BOOKS } from "../data/books.js";
 import { mascot } from "../mascot.js";
+import { buddy } from "../art.js";
 import { installCard, bindInstall } from "../install.js";
 
 /** Real numbers from the catalogue: the landing page never shows a figure the app does not have. */
@@ -39,14 +40,16 @@ export function landing(el) {
         <p class="lp2-note">✅ Tiada kad kredit &nbsp; ✅ Tiada iklan &nbsp; ✅ Cuba terus tanpa daftar</p>
       </div>
       <div class="lp2-art" aria-hidden="true">
+        <div class="lp2-sea"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><ellipse cx="200" cy="112" rx="190" ry="44" fill="#fde8b8" stroke="#e9c98f" stroke-width="3"/><ellipse cx="200" cy="104" rx="160" ry="30" fill="#86efac"/></svg></div>
+        <div class="lp2-kids"><span class="k1">${buddy("girl", 96)}</span><span class="k2">${buddy("boy", 90)}</span></div>
         <div class="lp2-phone">
           <div class="ph-top">${mascot("cheer", 38, "", { outfit: null })}<b>Hai, Adik!</b><span class="star-pill">⭐ 128</span></div>
-          <div class="ph-q"><small>Matematik Tahun 3 · 🌿 Sederhana</small><b>486 + 237 = ?</b>
+          <div class="ph-q"><small>🧠 Latihan Pintar Pipi · 🌿 Sederhana</small><b>486 + 237 = ?</b>
             <div class="ph-opts"><span>713</span><span class="ok">723 ✓</span><span>623</span><span>733</span></div>
             <div class="ph-why">💡 6 + 7 = 13, tulis 3 bawa 1 …</div></div>
-          <div class="ph-row"><span style="--c:#ffe0e0">🎈<b>Balon</b></span><span style="--c:#dcfce7">🌀<b>Labirin</b></span><span style="--c:#fce7f3">🎹<b>Rentak</b></span></div>
+          <div class="ph-row"><span style="--c:#dcfce7">🔢<b>Pulau Nombor</b></span><span style="--c:#fef9c3">📖<b>Pulau Kata</b></span><span style="--c:#e0e7ff">🎮<b>Pulau Main</b></span></div>
         </div>
-        <span class="float f1">⭐</span><span class="float f2">🧩</span><span class="float f3">🎈</span><span class="float f4">🏆</span>
+        <span class="float f1">☁️</span><span class="float f2">⭐</span><span class="float f3">🏝️</span><span class="float f4">🏅</span>
       </div>
     </div>
     <div class="wrap"><div class="lp2-stats" aria-label="Kandungan Playora">
@@ -64,10 +67,10 @@ export function landing(el) {
           ${[
             ["💡", "#fff1c9", "Penerangan bila salah", "Setiap jawapan salah disertakan sebab, contohnya ayat bukti daripada petikan atau fakta Sains yang betul."],
             ["🧮", "#ddf3ff", "Langkah demi langkah", "Matematik ditunjukkan cara kira lajur: tambah, tolak dengan pinjam, darab dan bahagi panjang."],
-            ["🎯", "#dcfce7", "Tahap menyesuaikan", "Soalan menjadi lebih mudah atau lebih mencabar mengikut prestasi anak (🌱 → 🌿 → 🌳)."],
+            ["🧠", "#dcfce7", "Latihan Pintar Pipi", "Pipi memilih soalan ikut data anak sendiri: bab yang lemah, ulang kaji yang tiba masanya dan bab seterusnya, dengan tahap 🌱 → 🌿 → 🌳 yang menyesuaikan."],
             ["🔁", "#fce7f3", "Ulang Kaji Pintar", "Soalan yang salah diulang semula pada hari 1, 3, 7 dan 14 supaya anak betul-betul ingat."],
             ["🎧", "#efe7ff", "Soalan bersuara", "Soalan boleh dibacakan dalam BM & English, sesuai untuk anak yang belum lancar membaca."],
-            ["♾️", "#ffe4e6", "Tak pernah habis", "Soalan dijana baharu setiap kali main, jadi anak tak boleh hafal jawapan."],
+            ["🏝️", "#e0f2fe", "Peta pulau & lencana", "Anak meneroka pulau demi pulau, mengikut laluan tahap dan mengumpul lencana. Soalan dijana baharu setiap kali, jadi tak boleh dihafal."],
           ].map(([e, c, t, d]) => `<article class="lp2-card" style="--c:${c}"><span class="ic">${e}</span><h3>${t}</h3><p>${d}</p></article>`).join("")}
         </div>
       </section>
@@ -111,6 +114,8 @@ export function landing(el) {
           <h2>Tahu apa anak belajar, bukan sekadar berapa lama dia main</h2>
           <ul class="lp2-ticks">
             <li><b>Laporan Sekolah:</b> bab yang dikuasai, bab yang lemah dan soalan yang sering salah</li>
+            <li><b>Profil pembelajaran:</b> ketepatan setiap subjek, rentak menjawab, masa paling aktif & trend mingguan</li>
+            <li><b>Mod Ibu Bapa berkunci:</b> dashboard berasingan, eksport CSV & had masa skrin (pilihan)</li>
             <li><b>Ramai anak, satu akaun:</b> profil & Darjah berasingan untuk setiap anak</li>
             <li><b>Zon Ibu:</b> planner, tips keibubapaan bersuara & semakan kesejahteraan ibu</li>
             <li><b>Lembaran cetak:</b> ${S.worksheets} jenis worksheet A4 tanpa had untuk latihan luar skrin</li>
@@ -135,6 +140,7 @@ export function landing(el) {
             ["Terangkan bila salah", "✖", "✔ Sebab + langkah demi langkah"],
             ["Tahap ikut kemampuan anak", "✖", "✔ Menyesuaikan secara automatik"],
             ["Ulang kaji soalan yang salah", "✖", "✔ Ulang Kaji Pintar"],
+            ["Latihan peribadi ikut data anak", "✖", "✔ Latihan Pintar Pipi"],
             ["Laporan untuk ibu bapa", "Masa bermain sahaja", "✔ Kekuatan & kelemahan setiap bab"],
             ["Iklan", "Selalunya ada", "✔ Tiada iklan"],
           ].map(([a, b, c]) => `<div class="r" role="row"><span role="cell">${a}</span><span role="cell">${b}</span><span role="cell" class="us">${c}</span></div>`).join("")}

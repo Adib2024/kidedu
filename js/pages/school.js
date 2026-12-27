@@ -11,6 +11,7 @@ import { playRound, stepsHtml, LEVELS } from "../school/play.js";
 import { loadReview, addMistakes, applyReview, dueItems, buildReviewRound } from "../school/review.js";
 import { makeSet, plain, correctOf, silent, qKey, difficulty } from "../school/qkit.js";
 import { planSmart } from "../school/smart.js";
+import { mountTrail } from "../trail.js";
 
 // ------------------------------------------------------------ question rotation
 // Remember what this child saw recently in each chapter, so the next round brings questions not yet seen.
@@ -110,11 +111,14 @@ export async function schoolHome(el, _p, query) {
       </aside>
     </div>
   </div>`;
+  const done = ts.findIndex((t) => stageStars(s, y, t.id, "latihan") === 0);
+  const unmount = mountTrail(el.querySelector(".path"), ".node-btn", { doneCount: done < 0 ? ts.length : done });
   const items = await loadReview(c.id).catch(() => []);
   const due = dueItems(items).length;
   const dueEl = el.querySelector("[data-due]");
   if (dueEl) dueEl.textContent = due ? `${due} soalan perlu diulang` : items.length ? `${items.length} soalan disimpan · tiada yang perlu hari ini` : "Soalan yang salah akan disimpan di sini";
-  if (due) el.querySelector(".side-card.review").classList.add("hot");
+  if (due) el.querySelector(".side-card.review")?.classList.add("hot");
+  return unmount;
 }
 
 // ------------------------------------------------------------ chapter page

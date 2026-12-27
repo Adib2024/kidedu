@@ -1,3 +1,4 @@
+import { mountTrail } from "../trail.js";
 import { store } from "../store.js";
 import { esc, starStr, starsFor, notFound, pick } from "../util.js";
 import { GAMES, gameById, MEMORY_SETS } from "../data/games.js";
@@ -127,11 +128,12 @@ function levelSelect(el, g) {
       <span class="em" aria-hidden="true">${g.emoji}</span>
       <div><p>${esc(g.desc)}</p><p class="small muted">👶 ${esc(g.age || "")} tahun · ${g.levels.length} tahap · ⭐ ${got}/${g.levels.length * 3}. Dapatkan sekurang-kurangnya ⭐ untuk membuka tahap seterusnya.</p></div>
     </section>
-    <div class="levels">
+    <div class="levels lvpath" style="--tile:${g.color}">
       ${g.levels.map((l, k) => {
         const ok = unlocked(g, k);
         const s = store.starsOf(gameAid(g.id, k));
-        return `<button class="level ${ok ? "" : "locked"} ${s ? "won" : ""}" data-k="${k}" ${ok ? "" : 'aria-disabled="true"'}>
+        const cur = ok && !s && (k === 0 || store.starsOf(gameAid(g.id, k - 1)) > 0);
+        return `<button class="level ${ok ? "" : "locked"} ${s ? "won" : ""} ${cur ? "cur" : ""}" data-k="${k}" style="--off:${[0, 1, 0, -1][k % 4]};--i:${k}" ${ok ? "" : 'aria-disabled="true"'} aria-label="Tahap ${k + 1}: ${esc(l.name)}${ok ? `, ${s} bintang` : ", berkunci"}">
           <div class="n">${ok ? k + 1 : "🔒"}</div><div class="nm">${esc(l.name)}</div><div class="st">${starStr(s)}</div></button>`;
       }).join("")}
     </div>
@@ -143,4 +145,6 @@ function levelSelect(el, g) {
   }));
   const free = el.querySelector("[data-free]");
   if (free) mountFreePlay(free);
+  const won = g.levels.findIndex((_l, k) => !store.starsOf(gameAid(g.id, k)));
+  return mountTrail(el.querySelector(".lvpath"), ".level .n", { doneCount: won < 0 ? g.levels.length : won });
 }

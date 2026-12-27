@@ -826,7 +826,8 @@ await scenario("Kedai Pipi: spend stars on an accessory, Pipi wears it across th
   await b.click("[data-buy=reben]");
   await b.waitFor("[data-puton=reben]");
   assert.match(await b.text("[data-coins]"), /⭐\s*4\s*boleh dibelanjakan/);
-  assert.match(await b.text(".banner"), /⭐ 9 bintang/, "stars earned are unchanged");
+  assert.match(await b.text(".th-stats"), /⭐ 9 bintang/, "stars earned are unchanged");
+  assert.ok(await b.exists(".medal-tile.on"), "earned badges shown as gold medals");
   await b.hash("#/sekolah/main/mat/2/darab-asas/latihan");
   await b.waitFor(".play-buddy svg");
   assert.equal(await b.eval("document.querySelector('.play-buddy svg').dataset.wear"), "reben", "Pipi wears it in Sekolah");

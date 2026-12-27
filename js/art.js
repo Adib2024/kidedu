@@ -121,3 +121,31 @@ export function islandMap(islands) {
   </section>`;
 }
 export const ISLAND_KEYS = Object.keys(LANDMARK);
+
+/**
+ * Pulau Harta Karun (Ganjaran header): a dotted trail from the boat to a treasure chest. The marker sits
+ * `pct` (0–100) along the trail — progress to the next sticker; the chest glows when it is close.
+ */
+export function treasureIsland(pct = 0) {
+  const p = Math.max(0, Math.min(100, pct)) / 100;
+  // trail: quadratic curve from (70,150) via (200,70) to (330,128)
+  const t = p, x = (1 - t) ** 2 * 70 + 2 * (1 - t) * t * 200 + t * t * 330, y = (1 - t) ** 2 * 150 + 2 * (1 - t) * t * 70 + t * t * 128;
+  return `<svg class="treasure" viewBox="0 0 400 200" role="img" aria-label="Pulau harta karun: ${Math.round(pct)}% ke pelekat seterusnya">
+    <defs><linearGradient id="tsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+    <rect width="400" height="200" fill="url(#tsea)"/>
+    <g fill="#fff" opacity=".55"><path d="M20 40q10-6 20 0t20 0" stroke="#fff" stroke-width="3" fill="none"/><path d="M330 30q10-6 20 0t20 0" stroke="#fff" stroke-width="3" fill="none"/><path d="M350 180q10-6 20 0t20 0" stroke="#fff" stroke-width="3" fill="none"/></g>
+    <ellipse cx="205" cy="128" rx="175" ry="58" fill="#fde8b8" stroke="#e9c98f" stroke-width="3"/>
+    <ellipse cx="205" cy="118" rx="150" ry="42" fill="#86efac"/>
+    ${PALM(110, 105, 1)}${PALM(290, 96, -1)}
+    <path d="M70 150 Q200 70 330 128" fill="none" stroke="#b45309" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <g transform="translate(40 150)"><path d="M-24 0h48l-8 14h-32z" fill="#f97316" stroke="${INK}" stroke-width="2.5"/><path d="M0 0v-30l18 22z" fill="#fff" stroke="${INK}" stroke-width="2"/></g>
+    <g class="chest ${p >= 0.8 ? "near" : ""}" transform="translate(330 128)">
+      <ellipse cx="0" cy="18" rx="30" ry="6" fill="#000" opacity=".12"/>
+      <rect x="-24" y="-8" width="48" height="26" rx="4" fill="#b45309" stroke="${INK}" stroke-width="2.5"/>
+      <path d="M-24 -8q24-26 48 0z" fill="#d97706" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="-5" y="-4" width="10" height="12" rx="2" fill="#facc15" stroke="${INK}" stroke-width="2"/>
+      <text x="0" y="-26" text-anchor="middle" font-size="18">✨</text>
+    </g>
+    <g class="tmark" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="15" fill="#fff" stroke="${INK}" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="17">⭐</text></g>
+  </svg>`;
+}

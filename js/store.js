@@ -410,7 +410,8 @@ function onSessionExpired() {
 
 /** Sekolah question rotation memory for a child (device only). */
 function forgetSeen(childId) {
-  try { Object.keys(localStorage).filter((k) => k.startsWith(`ppl_seen:${childId}:`)).forEach((k) => localStorage.removeItem(k)); } catch {}
+  // device-only per-child keys: question rotation, badges already celebrated, screen-time limit & usage
+  try { Object.keys(localStorage).filter((k) => k.startsWith(`ppl_seen:${childId}:`) || [`ppl_badges_seen:${childId}`, `ppl_st_${childId}`, `ppl_use_${childId}`].includes(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
 }
 
 // =====================================================================

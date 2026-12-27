@@ -1,11 +1,12 @@
 // App shell: router, layout, auth pages, hub, children, rewards, report, settings.
 import { store, STICKERS, STARS_PER_STICKER } from "./store.js";
+import { watchBadges } from "./celebrate.js";
 import { $, esc, toast, stopSpeak, speak, confirmBox, modal, isSoundOn, setSound, todayKey, notFound, safeNext, confetti, sfx } from "./util.js";
 import { autoSpeakOn, setAutoSpeak } from "./engine.js";
 import { SECTIONS, sectionProgress, searchTopics } from "./sections.js";
 import { levelInfo, levelTitle, dailyMissions, weeklyProgress, recommendations, weakSpots, familyOf, streak } from "./progression.js";
 import { mascot } from "./mascot.js";
-import { islandMap, buddy, buddyFor } from "./art.js";
+import { islandMap, buddy, buddyFor, treasureIsland } from "./art.js";
 import { installCard, bindInstall, installMode } from "./install.js";
 import { loadClips } from "./voice.js";
 import { SLOTS, ITEMS, itemById, loadShop, balance, buyItem, toggleWear, applyOutfit, outfitLayers } from "./shop.js";
@@ -28,7 +29,7 @@ import { schoolReport, schoolReportHtml } from "./school/report.js";
 import { loadReview } from "./school/review.js";
 import { SUBJECTS, gradeOf, gradeLabel, parseActivity, subjectById, topicById, STAGES, REVIEW_ID, DAILY_FAMILY } from "./school/curriculum.js";
 import { activityLabel, familyLabel } from "./labels.js";
-import { BADGES, earnedBadges } from "./badges.js";
+import { BADGES, earnedBadges, badgeProgress } from "./badges.js";
 import { remaining, usedToday, extendToday, startTracker, fmtMin } from "./screentime.js";
 import { learnPage, mePage } from "./pages/kids.js";
 import { parentHome, controlsPage, barChart, downloadCsv } from "./pages/parent.js";
@@ -133,6 +134,7 @@ async function render() {
   document.body.classList.toggle("mode-kids", kids);
   document.body.classList.toggle("mode-parent", !kids && route.meta.shell !== false);
   document.body.classList.toggle("focus", !!focus);
+  document.body.dataset.isle = focus ? isleFor(path, params) : "";
   window.scrollTo(0, 0);
   // feedback button: parents & visitors only — never inside Kids Mode
   if (!kids && !app.querySelector("[data-fb]")) app.insertAdjacentHTML("beforeend", fabHtml(route.meta.shell === false ? "low" : ""));
@@ -151,6 +153,14 @@ async function render() {
     console.error(e);
     mount.innerHTML = `<div class="wrap page"><div class="alert">Maaf, ada ralat: ${esc(e.message)}</div><p><a href="#/app">← Kembali ke laman utama</a></p></div>`;
   }
+}
+
+/** Which island a play screen belongs to (same keys as the home map) — gives it that island's backdrop. */
+const SUBJECT_ISLE = { mat: "nombor", bm: "kata", en: "kata", sai: "sains" };
+function isleFor(path, params) {
+  if (path.startsWith("/sekolah")) return SUBJECT_ISLE[params.subject] || "kuiz";
+  if (path.startsWith("/buku")) return "cerita";
+  return "main";
 }
 
 // ---------------------------------------------------------------- shells
@@ -230,6 +240,7 @@ function bindShell() {
   const b = $("[data-demo-ok]");
   if (b) b.onclick = () => { try { localStorage.setItem("ppl_demo_ok", "1"); } catch {} b.closest(".wrap").remove(); };
 }
+watchBadges(store);
 // keep the star counter in the top bar fresh
 store.on(() => {
   const pill = $(".child-chip .star-pill");
@@ -665,17 +676,28 @@ async function rewardsPage(el) {
   const rows = Object.values(store.progress[c.id] || {});
   const stars = store.totalStars(c.id);
   const have = store.stickerCount(c.id);
+  const toNext = STARS_PER_STICKER - (stars % STARS_PER_STICKER);
+  const earnedIds = new Set(earnedBadges(rows, stars).map((b) => b.id));
   el.innerHTML = `<div class="wrap page stack">
-    <section class="banner"><h1>Buku Ganjaran ${esc(c.avatar || "")}</h1><span class="sub">⭐ ${stars} bintang · 🎁 ${have} pelekat</span>
-      <p class="small" style="margin-top:10px">Setiap <b>${STARS_PER_STICKER} bintang</b> membuka 1 pelekat baru!</p>
-      <div class="progress" style="max-width:360px;margin:0 auto"><i style="width:${((stars % STARS_PER_STICKER) / STARS_PER_STICKER) * 100}%"></i></div>
+    <section class="treasure-hero">
+      <div class="th-art">${treasureIsland(((stars % STARS_PER_STICKER) / STARS_PER_STICKER) * 100)}</div>
+      <div class="th-main">
+        <p class="k-eyebrow">🏝️ Pulau Harta Karun</p>
+        <h1>Ganjaran ${esc(c.name)}</h1>
+        <div class="th-stats"><span><b>⭐ ${stars}</b> bintang</span><span><b>🎁 ${have}</b>/${STICKERS.length} pelekat</span><span><b>🏅 ${earnedIds.size}</b>/${BADGES.length} lencana</span></div>
+        <p class="th-next">${have >= STICKERS.length ? "Semua pelekat sudah dibuka — hebat!" : `Lagi <b>${toNext} ⭐</b> untuk buka peti harta & dapat pelekat baharu!`}</p>
+      </div>
     </section>
     <section class="card shop" data-shop aria-label="Kedai Pipi"></section>
     <div class="card"><h2>🎁 Koleksi Pelekat</h2>
-      <div class="stickers">${STICKERS.map((s, i) => `<div class="sticker ${i < have ? "on" : "off"}" title="${i < have ? "Dibuka" : `Perlu ${(i + 1) * STARS_PER_STICKER} bintang`}">${s}</div>`).join("")}</div>
+      <div class="stickers">${STICKERS.map((s, i) => `<div class="sticker ${i < have ? "on" : "off"}" title="${i < have ? "Dibuka" : `Perlu ${(i + 1) * STARS_PER_STICKER} bintang`}">${i < have ? s : "❔"}</div>`).join("")}</div>
     </div>
     <div class="card"><h2>🏅 Lencana</h2>
-      <div class="grid">${BADGES.map((b) => { const ok = b.test(rows, stars); return `<div class="tile ${ok ? "" : "locked"}" style="cursor:default;min-height:130px"><span class="em">${b.e}</span><span class="tt">${b.name}</span><span class="ds">${b.desc}</span>${ok ? `<span class="badge">✓</span>` : ""}</div>`; }).join("")}</div>
+      <div class="medals">${BADGES.map((b) => {
+        const ok = earnedIds.has(b.id), pr = badgeProgress(b, rows, stars);
+        return `<div class="medal-tile ${ok ? "on" : "locked"}"><span class="mt-coin" aria-hidden="true">${ok ? b.e : "🔒"}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>
+          ${ok ? `<span class="mt-ok">✔ Diperoleh</span>` : pr ? `<span class="mt-bar" role="img" aria-label="${pr[0]} daripada ${pr[1]}"><i style="width:${Math.round((pr[0] / pr[1]) * 100)}%"></i></span><span class="mt-n">${pr[0]}/${pr[1]}</span>` : ""}</div>`;
+      }).join("")}</div>
     </div>
   </div>`;
   const box = el.querySelector("[data-shop]");
