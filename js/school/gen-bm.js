@@ -1,4 +1,5 @@
 // Bahasa Melayu Tahun 1–6 (topik selaras KSSR): tatabahasa, kosa kata, peribahasa & pemahaman.
+import { TANYA_MORE, SENDI_MORE, HUBUNG_MORE, EJAAN_MORE, MAJMUK_MORE, KHAS_MORE, EMOJI_MORE, SINONIM_MORE, AYAT_MORE, PEMERI_MORE, PERBANDINGAN_MORE } from "./bank-more.js";
 import { mcq, tf, order, match, fill, blend, pick, sample, shuffle, evidence } from "./qkit.js";
 import { SIMPULAN } from "../data/games.js";
 
@@ -47,7 +48,7 @@ export const ANTONIM = [["besar", "kecil"], ["tinggi", "rendah"], ["panjang", "p
 // [word, synonym]
 export const SINONIM = [["gembira", "riang"], ["cepat", "pantas"], ["rajin", "tekun"], ["bijak", "pandai"], ["takut", "gerun"], ["marah", "berang"],
   ["sunyi", "sepi"], ["indah", "cantik"], ["senyap", "diam"], ["kuat", "gagah"], ["mula", "awal"], ["besar", "agung"], ["sedih", "pilu"],
-  ["lapar", "kebuluran"], ["hadiah", "anugerah"], ["sihat", "segar"], ["ajar", "didik"], ["kawan", "sahabat"]];
+  ["lapar", "kebuluran"], ["hadiah", "anugerah"], ["sihat", "segar"], ["ajar", "didik"], ["kawan", "sahabat"], ...SINONIM_MORE];
 const KATA_TANYA = [["Siapa", "orang", "___ nama guru kelas kamu?"], ["Apa", "benda", "___ yang kamu makan pagi tadi?"], ["Bila", "masa", "___ kamu akan pergi ke Melaka?"],
   ["Di mana", "tempat", "___ kamu letakkan beg itu?"], ["Mengapa", "sebab", "___ kamu lewat ke sekolah?"], ["Bagaimana", "cara", "___ kamu pergi ke sekolah?"],
   ["Berapa", "bilangan", "___ orang adik-beradik kamu?"],
@@ -59,7 +60,7 @@ const KATA_TANYA = [["Siapa", "orang", "___ nama guru kelas kamu?"], ["Apa", "be
   ["Bagaimana", "cara", "___ kamu membuat kek ini?"],
   ["Berapa", "bilangan", "___ harga sebiji tembikai?"],
   ["Siapa", "orang", "___ yang membersihkan kelas pagi tadi?"],
-  ["Di mana", "tempat", "___ letaknya Menara Kuala Lumpur?"]];
+  ["Di mana", "tempat", "___ letaknya Menara Kuala Lumpur?"], ...TANYA_MORE];
 const TANYA_WHY = { Siapa: "Siapa — untuk bertanya tentang orang.", Apa: "Apa — untuk bertanya tentang benda atau perkara.", Bila: "Bila — untuk bertanya tentang masa.", "Di mana": "Di mana — untuk bertanya tentang tempat.",
   Mengapa: "Mengapa — untuk bertanya tentang sebab.", Bagaimana: "Bagaimana — untuk bertanya tentang cara atau keadaan.", Berapa: "Berapa — untuk bertanya tentang bilangan atau harga." };
 // [sentence with ___, answer, distractors]
@@ -75,7 +76,7 @@ const SENDI = [["Ali pergi ___ kedai.", "ke", ["di", "dari", "pada"]], ["Buku it
   ["Kami berkumpul ___ dewan sekolah.", "di", ["ke", "kepada", "dari"]],
   ["Mesyuarat itu diadakan ___ pukul tiga petang.", "pada", ["di", "ke", "kepada"]],
   ["Ali menerima hadiah ___ guru besar.", "daripada", ["dari", "kepada", "ke"]],
-  ["Sumbangan ini ___ mangsa banjir.", "untuk", ["di", "dari", "ke"]]];
+  ["Sumbangan ini ___ mangsa banjir.", "untuk", ["di", "dari", "ke"]], ...SENDI_MORE];
 const HUBUNG = [["Saya suka membaca ___ melukis.", "dan", ["tetapi", "kerana", "atau"]], ["Ali rajin ___ adiknya malas.", "tetapi", ["dan", "kerana", "supaya"]],
   ["Dia tidak datang ___ demam.", "kerana", ["tetapi", "atau", "dan"]], ["Kamu mahu teh ___ kopi?", "atau", ["dan", "tetapi", "kerana"]],
   ["Ibu memasak ___ menyanyi.", "sambil", ["kerana", "atau", "tetapi"]], ["Belajarlah bersungguh-sungguh ___ lulus peperiksaan.", "supaya", ["tetapi", "atau", "sambil"]],
@@ -91,7 +92,7 @@ const HUBUNG = [["Saya suka membaca ___ melukis.", "dan", ["tetapi", "kerana", "
   ["Datuk membaca akhbar ___ minum kopi.", "sambil", ["kerana", "atau", "supaya"]],
   ["Siti gembira ___ mendapat hadiah.", "kerana", ["tetapi", "atau", "supaya"]],
   ["Kami bermain bola ___ hari sudah petang.", "apabila", ["tetapi", "atau", "supaya"]],
-  ["Cikgu memberitahu ___ lawatan itu dibatalkan.", "bahawa", ["supaya", "atau", "sambil"]]];
+  ["Cikgu memberitahu ___ lawatan itu dibatalkan.", "bahawa", ["supaya", "atau", "sambil"]], ...HUBUNG_MORE];
 const HUBUNG_WHY = { dan: "dan — menggabungkan dua perkara yang sama jenis.", tetapi: "tetapi — menunjukkan dua perkara yang bertentangan.", kerana: "kerana — memberi sebab.", atau: "atau — memberi pilihan.",
   sambil: "sambil — dua perbuatan pada masa yang sama.", supaya: "supaya — menunjukkan tujuan.", apabila: "apabila — menunjukkan masa sesuatu berlaku.", bahawa: "bahawa — memulakan isi kata atau berita." };
 const HUBUNG_ASAS = HUBUNG.filter(([, a]) => ["dan", "tetapi", "kerana", "atau"].includes(a));
@@ -100,12 +101,12 @@ const SUKU = [["buku", "bu-ku"], ["meja", "me-ja"], ["kereta", "ke-re-ta"], ["se
   ["pulau", "pu-lau"], ["kucing", "ku-cing"], ["bunga", "bu-nga"], ["payung", "pa-yung"], ["epal", "e-pal"], ["tingkap", "ting-kap"], ["gajah", "ga-jah"],
   ["matahari", "ma-ta-ha-ri"], ["perpustakaan", "per-pus-ta-ka-an"], ["kerusi", "ke-ru-si"], ["pisang", "pi-sang"]];
 const EMOJI_WORD = [["🐱", "kucing"], ["🍌", "pisang"], ["🚗", "kereta"], ["🏠", "rumah"], ["📚", "buku"], ["⚽", "bola"], ["🌸", "bunga"], ["☂️", "payung"], ["🐘", "gajah"],
-  ["🍎", "epal"], ["🐟", "ikan"], ["🌳", "pokok"], ["✏️", "pensel"], ["🪑", "kerusi"], ["🌙", "bulan"], ["☀️", "matahari"], ["🍉", "tembikai"], ["🐦", "burung"]];
+  ["🍎", "epal"], ["🐟", "ikan"], ["🌳", "pokok"], ["✏️", "pensel"], ["🪑", "kerusi"], ["🌙", "bulan"], ["☀️", "matahari"], ["🍉", "tembikai"], ["🐦", "burung"], ...EMOJI_MORE];
 const KHAS = [["kuala lumpur", "Kuala Lumpur"], ["sungai pahang", "Sungai Pahang"], ["gunung kinabalu", "Gunung Kinabalu"], ["hari isnin", "hari Isnin"], ["bulan mei", "bulan Mei"],
-  ["pulau langkawi", "Pulau Langkawi"], ["cikgu aminah", "Cikgu Aminah"], ["negeri johor", "negeri Johor"]];
+  ["pulau langkawi", "Pulau Langkawi"], ["cikgu aminah", "Cikgu Aminah"], ["negeri johor", "negeri Johor"], ...KHAS_MORE];
 const EJAAN = [["sekolah", "sekola"], ["perpustakaan", "perpustakan"], ["kerusi", "kerosi"], ["jambatan", "jembatan"], ["nasihat", "nasehat"], ["telefon", "telepon"],
   ["televisyen", "televisen"], ["jadual", "jadwal"], ["doktor", "dokter"], ["kualiti", "kwaliti"], ["aktiviti", "aktivitas"], ["ubat", "obat"], ["fikir", "pikir"],
-  ["Isnin", "Senin"], ["kompleks", "komplek"], ["risiko", "resiko"], ["teksi", "taksi"], ["kereta api", "keretapi"], ["sukan", "sokan"], ["musim", "musem"]];
+  ["Isnin", "Senin"], ["kompleks", "komplek"], ["risiko", "resiko"], ["teksi", "taksi"], ["kereta api", "keretapi"], ["sukan", "sokan"], ["musim", "musem"], ...EJAAN_MORE];
 const GANDA_BERENTAK = [["sayur", "sayur-mayur"], ["lauk", "lauk-pauk"], ["kuih", "kuih-muih"], ["kayu", "kayu-kayan"], ["gunung", "gunung-ganang"], ["saudara", "saudara-mara"],
   ["bukit", "bukit-bukau"], ["batu", "batu-batan"], ["ramah", "ramah-tamah"], ["cerai", "cerai-berai"],
   ["semak", "semak-samun"],
@@ -113,7 +114,7 @@ const GANDA_BERENTAK = [["sayur", "sayur-mayur"], ["lauk", "lauk-pauk"], ["kuih"
   ["anak", "anak-pinak"],
   ["hiruk", "hiruk-pikuk"],
   ["sunyi", "sunyi-sepi"]];
-const MAJMUK = [["kapal", "terbang"], ["jalan", "raya"], ["kereta", "api"], ["bilik", "darjah"], ["guru", "besar"], ["air", "terjun"], ["alat", "tulis"], ["meja", "tulis"], ["rumah", "sakit"], ["balai", "raya"]];
+const MAJMUK = [["kapal", "terbang"], ["jalan", "raya"], ["kereta", "api"], ["bilik", "darjah"], ["guru", "besar"], ["air", "terjun"], ["alat", "tulis"], ["meja", "tulis"], ["rumah", "sakit"], ["balai", "raya"], ...MAJMUK_MORE];
 const PERIBAHASA = [
   ["Bagai aur dengan tebing", "Hidup saling tolong-menolong"],
   ["Seperti katak di bawah tempurung", "Pengetahuan yang sempit"],
@@ -142,7 +143,7 @@ const AYAT = [["Ali", "membaca", "buku", "di perpustakaan"], ["Ibu", "memasak", 
   ["Kami", "menonton", "wayang", "di pawagam"],
   ["Atuk", "menangkap", "ikan", "di sungai"],
   ["Murid itu", "melukis", "gambar", "di dalam kelas"],
-  ["Mak Cik", "menjual", "kuih", "di gerai"]];
+  ["Mak Cik", "menjual", "kuih", "di gerai"], ...AYAT_MORE];
 const PEMERI = [["Ini ___ adik saya.", "ialah", ["adalah", "dengan", "pada"]], ["Rumah itu ___ besar.", "adalah", ["ialah", "dengan", "pada"]], ["Kuala Lumpur ___ ibu negara Malaysia.", "ialah", ["adalah", "pada", "dengan"]],
   ["Hasil kerjanya ___ cantik.", "adalah", ["ialah", "kepada", "di"]], ["Encik Lim ___ guru besar sekolah kami.", "ialah", ["adalah", "pada", "dengan"]], ["Pertandingan itu ___ untuk murid Tahun 6.", "adalah", ["ialah", "dengan", "kepada"]],
   ["Gunung Kinabalu ___ gunung tertinggi di Malaysia.", "ialah", ["adalah", "dengan", "pada"]], ["Buku itu ___ milik saya.", "adalah", ["ialah", "kepada", "dengan"]],
@@ -153,7 +154,7 @@ const PEMERI = [["Ini ___ adik saya.", "ialah", ["adalah", "dengan", "pada"]], [
   ["Encik Rahman ___ seorang petani.", "ialah", ["adalah", "dengan", "pada"]],
   ["Lukisan itu ___ untuk pertandingan.", "adalah", ["ialah", "pada", "kepada"]],
   ["Bahasa Melayu ___ bahasa kebangsaan Malaysia.", "ialah", ["adalah", "dengan", "pada"]],
-  ["Cuaca hari ini ___ panas.", "adalah", ["ialah", "dengan", "kepada"]]];
+  ["Cuaca hari ini ___ panas.", "adalah", ["ialah", "dengan", "kepada"]], ...PEMERI_MORE];
 const PERBANDINGAN = [["Gajah ___ besar daripada kucing.", "lebih", ["paling", "ter", "sangat"]], ["Gunung Kinabalu ialah gunung yang ___ tinggi di Malaysia.", "paling", ["lebih", "kurang", "sama"]],
   ["Ali sama ___ dengan Abu.", "tinggi", ["setinggi", "tertinggi", "lebih tinggi"]], ["Siti murid yang ___ di dalam kelas.", "terpandai", ["lebih pandai", "pandai sekali dengan", "sepandai"]],
   ["Kereta itu ___ laju daripada basikal.", "lebih", ["paling", "ter", "se"]],
@@ -167,7 +168,7 @@ const PERBANDINGAN = [["Gajah ___ besar daripada kucing.", "lebih", ["paling", "
   ["Rumah Ali sama ___ dengan rumah Abu.", "besar", ["sebesar", "terbesar", "lebih besar"]],
   ["Harimau ___ laju daripada kura-kura.", "lebih", ["paling", "ter", "se"]],
   ["Durian ialah buah yang ___ mahal di gerai itu.", "paling", ["lebih", "kurang", "se"]],
-  ["Adik ___ rendah daripada abang.", "lebih", ["paling", "ter", "se"]]];
+  ["Adik ___ rendah daripada abang.", "lebih", ["paling", "ter", "se"]], ...PERBANDINGAN_MORE];
 
 // Pemahaman: [petikan, [[soalan, jawapan, [salah…]] …]]
 // [tahap, petikan, soalan] — 0: Tahun 1–2 (sangat pendek), 1: Tahun 3, 2: Tahun 4–5, 3: Tahun 5–6

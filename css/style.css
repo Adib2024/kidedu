@@ -1658,3 +1658,27 @@ body.mode-kids :focus-visible { outline-color: #f97316; }
 @media (prefers-reduced-motion: reduce) { .isle-bob, .imap .wave, .imap .cloud { animation: none !important; } }
 .imap .boat-bob { animation: isle-bob 3s ease-in-out infinite; transform-box: fill-box; }
 @media (prefers-reduced-motion: reduce) { .imap .boat-bob { animation: none !important; } }
+
+/* ---------- v3.2 Pipi Pintar & learning profile ---------- */
+.smart-intro { display: grid; gap: 14px; }
+.smart-top { display: flex; gap: 14px; align-items: center; }
+.smart-top h2 { margin: 0 0 4px; }
+.smart-level { margin: 6px 0 0; font-size: .95rem; }
+.smart-h { margin: 4px 0 0; font-size: 1rem; }
+.smart-plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.smart-plan li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: #f3f8ff; border: 1px solid #dbe8fb; }
+.smart-plan li.k-weak { background: #fff6ec; border-color: #fde2c2; }
+.smart-plan li.k-new { background: #effbf2; border-color: #c9efd3; }
+.smart-plan li.k-refresh { background: #f6f1ff; border-color: #e3d7fb; }
+.sp-ico { font-size: 1.35rem; }
+.sp-main { flex: 1; display: grid; min-width: 0; }
+.sp-main small { color: var(--muted, #64748b); }
+.sp-n { font-weight: 800; min-width: 2em; text-align: center; background: #fff; border-radius: 999px; padding: 2px 8px; }
+.btn.smart-btn { background: linear-gradient(135deg, #2f7fd8, #6b5bff); color: #fff; }
+@media (max-width: 480px) { .smart-top { flex-direction: column; text-align: center; } }
+.pfacts { display: grid; gap: 8px; margin: 0 0 12px; }
+.pfacts div { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px dashed #e5e7eb; padding-bottom: 6px; }
+.pfacts dt { color: var(--pmuted, #64748b); font-size: .9rem; }
+.pfacts dd { margin: 0; font-weight: 700; text-align: right; }
+.pfacts .up { color: #15803d; } .pfacts .down { color: #b91c1c; }
+mark.tfw { background: #fff1a8; color: inherit; padding: 0 .25em; border-radius: 6px; box-shadow: inset 0 -3px 0 #f5c400; font-weight: 800; }

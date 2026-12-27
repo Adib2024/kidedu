@@ -5,6 +5,7 @@ import { esc, toast, isSoundOn, setSound } from "../util.js";
 import { autoSpeakOn, setAutoSpeak } from "../engine.js";
 import { levelInfo, levelTitle, streak, weakSpots } from "../progression.js";
 import { gradeOf, gradeLabel } from "../school/curriculum.js";
+import { learningProfile } from "../school/smart.js";
 import { dailySeries, periodSummary, categoryProgress, strengths, gameCompletion, minutesOf, attemptsCsv } from "../analytics.js";
 import { activityLabel, familyLabel, CATEGORY_LABEL } from "../labels.js";
 import { earnedBadges } from "../badges.js";
@@ -65,6 +66,7 @@ export async function parentHome(el, _p, query) {
   const st = streak(attempts);
   const strong = strengths(rows);
   const weak = weakSpots(attempts);
+  const prof = learningProfile(attempts);
   const games = gameCompletion((id) => store.starsOf(id, c.id));
   const L = levelInfo(store.xpOf(c.id));
   const badges = earnedBadges(rows, store.totalStars(c.id));
@@ -102,6 +104,17 @@ export async function parentHome(el, _p, query) {
         <a class="btn sm ghost" href="#/kawalan">Tetapkan had →</a>
       </section>
 
+      <section class="pcard profile" data-profile>
+        <div class="pcard-h"><h3>Profil pembelajaran</h3><span class="pmuted small">30 hari · data sebenar</span></div>
+        ${prof ? `<dl class="pfacts">
+          <div><dt>Masa paling aktif</dt><dd>${esc(prof.when.band || "—")}${prof.when.day ? ` · selalunya hari ${esc(prof.when.day)}` : ""}</dd></div>
+          <div><dt>Rentak menjawab</dt><dd>${prof.pace ? `${prof.pace.secPerQ} saat / soalan <small class="pmuted">(${esc(prof.pace.label)})</small>` : "—"}</dd></div>
+          <div><dt>Trend ketepatan</dt><dd>${prof.trend.delta != null ? `${prof.trend.now}% minggu ini <small class="${prof.trend.delta >= 0 ? "up" : "down"}">${prof.trend.delta >= 0 ? "▲" : "▼"} ${Math.abs(prof.trend.delta)}%</small>` : prof.trend.now != null ? `${prof.trend.now}% minggu ini` : "Perlu ≥ 10 jawapan seminggu"}</dd></div>
+        </dl>
+        ${prof.subjects.length ? prof.subjects.map((x) => `<div class="hbar"><div class="row between small"><b>${esc(x.emoji)} ${esc(x.title)}</b><span>${x.accuracy}% betul · ${x.answered} soalan</span></div><div class="track"><i style="width:${x.accuracy}%;background:${x.accuracy >= 80 ? "#16a34a" : x.accuracy >= 60 ? "#f59e0b" : "#ef4444"}"></i></div></div>`).join("") : `<p class="pmuted small">Ketepatan ikut subjek muncul selepas anak menjawab soalan Sekolah.</p>`}
+        <p class="pmuted small">🧠 <b>Latihan Pintar Pipi</b> menggunakan data ini untuk memilih soalan: ulang kaji yang tiba masanya, bab yang lemah dan bab seterusnya.</p>`
+        : `<p class="pmuted small">Profil akan muncul selepas sekurang-kurangnya 3 aktiviti dalam 30 hari.</p>`}
+      </section>
       <section class="pcard">
         <div class="pcard-h"><h3>Kemajuan ikut kategori</h3></div>
         ${cats.length ? cats.map((k) => `<div class="hbar"><div class="row between small"><b>${esc(CATEGORY_LABEL[k.key])}</b><span>${k.activities} aktiviti · ⭐ ${k.stars}/${k.max}</span></div><div class="track"><i style="width:${k.pct}%;background:${CAT_COLOR[k.key]}"></i></div></div>`).join("") : `<p class="pmuted">Belum ada aktiviti.</p>`}

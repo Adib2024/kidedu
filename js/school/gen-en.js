@@ -1,4 +1,5 @@
 // English Year 1–6 (aligned with the KSSR CEFR-based syllabus): vocabulary, grammar, sentences, reading.
+import { PLURAL_IRR_MORE, SYN_MORE, PREP_MORE, FUT_MORE, ADV_MORE, MUCH_MORE, COND_MORE, PUNC_MORE, PASS_MORE } from "./bank-more.js";
 import { mcq, tfEn, order, match, fill, blend, pick, sample, evidence } from "./qkit.js";
 
 const E = (o = {}) => ({ lang: "en", ...o });
@@ -20,7 +21,7 @@ const AN_WORDS = ["apple", "egg", "orange", "umbrella", "elephant", "ice cream",
 const A_WORDS = ["cat", "ball", "dog", "banana", "pencil", "car", "house", "book", "rabbit", "table", "uniform", "horse"];
 const PLURAL_IRR = [["child", "children"], ["mouse", "mice"], ["foot", "feet"], ["tooth", "teeth"], ["man", "men"], ["woman", "women"], ["sheep", "sheep"], ["fish", "fish"], ["person", "people"], ["goose", "geese"],
   ["ox", "oxen"],
-  ["deer", "deer"]];
+  ["deer", "deer"], ...PLURAL_IRR_MORE];
 const PLURAL_REG = [["box", "boxes"], ["bus", "buses"], ["dish", "dishes"], ["baby", "babies"], ["leaf", "leaves"], ["toy", "toys"], ["watch", "watches"], ["knife", "knives"], ["cup", "cups"], ["city", "cities"],
   ["fox", "foxes"],
   ["lady", "ladies"],
@@ -56,7 +57,7 @@ const SYN = [["big", "large"], ["small", "tiny"], ["happy", "glad"], ["fast", "q
   ["gift", "present"],
   ["scared", "afraid"],
   ["sick", "ill"],
-  ["correct", "right"]];
+  ["correct", "right"], ...SYN_MORE];
 const PREP = [["The cat is ___ the box. (📦 inside)", "in"], ["The book is ___ the table. (on top)", "on"], ["The ball is ___ the chair. (below)", "under"], ["The school is ___ the bank and the shop.", "between"],
   ["Ali sits ___ Siti. (beside)", "next to"], ["The bird flies ___ the tree. (higher than)", "above"], ["The shoes are ___ the bed. (below)", "under"], ["The milk is ___ the fridge. (inside)", "in"],
   ["The clock is ___ the wall.", "on"], ["The car is ___ the house. (at the back)", "behind"], ["The teacher stands ___ the class. (at the front)", "in front of"], ["My house is ___ the mosque and the school.", "between"],
@@ -67,7 +68,7 @@ const PREP = [["The cat is ___ the box. (📦 inside)", "in"], ["The book is ___
   ["The plane flies ___ the clouds. (higher than)", "above"],
   ["The ball is ___ the two chairs.", "between"],
   ["My shoes are ___ the box. (inside)", "in"],
-  ["The lamp is ___ the table. (on top)", "on"]];
+  ["The lamp is ___ the table. (on top)", "on"], ...PREP_MORE];
 const TIME_PREP = [["My birthday is ___ May.", "in"], ["We have art class ___ Monday.", "on"], ["School starts ___ 7.30 a.m.", "at"], ["I sleep ___ night.", "at"], ["It is hot ___ the afternoon.", "in"], ["Hari Raya is ___ 31st March.", "on"],
   ["I was born ___ 2016.", "in"], ["We go swimming ___ Saturdays.", "on"], ["The movie starts ___ 8 p.m.", "at"], ["It often rains ___ December.", "in"], ["I brush my teeth ___ the morning.", "in"], ["See you ___ lunchtime!", "at"],
   ["We go back to the village ___ December.", "in"],
@@ -193,6 +194,7 @@ function pluralRule(s, p) {
   if (/ies$/.test(p)) return `Consonant + y → change y to i and add -es: ${p}.`;
   if (/ves$/.test(p)) return `Many words ending in -f/-fe → -ves: ${p}.`;
   if (/(s|sh|ch|x)es$/.test(p)) return `Words ending in s, sh, ch or x → add -es: ${p}.`;
+  if (/oes$/.test(p)) return `Some words ending in -o → add -es: ${p}.`;
   if (/[aeiou]ys$/.test(p)) return `Vowel + y → just add -s: ${p}.`;
   return /^(men|women|children|feet|teeth|mice|geese|people|oxen)$/.test(p) ? `${s} → ${p} is irregular — remember it.` : `Most words → add -s: ${p}.`;
 }
@@ -204,7 +206,7 @@ function pastRule(v, p) {
   return `Regular verb → add -ed: ${p}.`;
 }
 const plurals = (irregular) => blend(
-  [3, () => { const pool = irregular ? [...PLURAL_IRR, ...PLURAL_REG.slice(0, 4)] : PLURAL_REG.concat([["cat", "cats"], ["pen", "pens"], ["apple", "apples"]]); const [s, p] = pick(pool); return mcq(`The plural of "${s}" is…`, p, [`${s}s`, `${s}es`, `${s}ies`, p.replace(/e?s$/, "")].filter((x) => x !== p), E({ explain: pluralRule(s, p) })); }],
+  [3, () => { const pool = irregular ? [...PLURAL_IRR, ...PLURAL_REG.slice(0, 4)] : PLURAL_REG.concat([["cat", "cats"], ["pen", "pens"], ["apple", "apples"]]); const [s, p] = pick(pool); return mcq(`The plural of "${s}" is…`, p, [`${s}s`, `${s}es`, `${s}ies`, p.replace(/e?s$/, "")].filter((x) => x !== p && !/v$/.test(x)), E({ explain: pluralRule(s, p) })); }],
   [1, () => match("Match the singular to the plural.", sample(irregular ? PLURAL_IRR : PLURAL_REG, 4), E())],
 );
 const PRON = [["Siti is my sister. ___ is nine years old.", "She", ["He", "It", "They"]], ["Ali and Abu are friends. ___ play together.", "They", ["He", "She", "We"]], ["My father is a doctor. ___ works at a hospital.", "He", ["She", "It", "They"]],
@@ -358,7 +360,7 @@ const FUT = [["Tomorrow, we ___ visit our grandmother.", "will"], ["Look at the 
   ["Next week, my aunt ___ arrive from Sabah.", "will"],
   ["They are ___ to paint the house tomorrow.", "going"],
   ["Maybe we ___ win the match.", "will"],
-  ["Siti is ___ to sing at the concert tonight.", "going"]];
+  ["Siti is ___ to sing at the concert tonight.", "going"], ...FUT_MORE];
 const future = () => { const [s, a] = pick(FUT); return fill(s, a, ["will", "going", "did", "was", "went"].filter((x) => x !== a), E({ explain: a === "going" ? "am/is/are + going to + verb — a plan, or something we can see will happen." : "will + verb — the future, a promise or a guess." })); };
 const ADV = [["quick", "quickly", "Please finish your work ___."], ["slow", "slowly", "The old man walked ___ across the road."], ["careful", "carefully", "Walk ___ on the wet floor."],
   ["happy", "happily", "The children sang ___."], ["loud", "loudly", "Do not talk ___ in the library."], ["easy", "easily", "She solved the puzzle ___."], ["neat", "neatly", "Write your name ___."],
@@ -370,7 +372,7 @@ const ADV = [["quick", "quickly", "Please finish your work ___."], ["slow", "slo
   ["sad", "sadly", "The boy looked ___ at his broken toy."],
   ["loud", "loudly", "The lion roared ___."],
   ["gentle", "gently", "Hold the kitten ___."],
-  ["fast", "fast", "The cheetah runs very ___."]];
+  ["fast", "fast", "The cheetah runs very ___."], ...ADV_MORE];
 const adverbs = () => { const [a, adv, sen] = pick(ADV); return fill(`${sen} (${a})`, adv, [a, `${a}er`, `more ${a}`].filter((x) => x !== adv), E({ explain: `An adverb tells HOW something is done: ${a} → ${adv}.` })); };
 const MUCH = [["How ___ apples do you have?", "many"], ["How ___ water do you drink?", "much"], ["We have too ___ homework today.", "much"], ["There are ___ books on the shelf.", "many"], ["Can I have ___ biscuits, please?", "some"],
   ["How ___ money do you have?", "much"], ["How ___ pupils are in your class?", "many"], ["Is there ___ milk in the fridge?", "any"], ["How ___ rice is left in the pot?", "much"], ["I bought ___ oranges at the market.", "some"],
@@ -382,7 +384,7 @@ const MUCH = [["How ___ apples do you have?", "many"], ["How ___ water do you dr
   ["How ___ time do we have?", "much"],
   ["How ___ brothers do you have?", "many"],
   ["Don't drink too ___ cold water.", "much"],
-  ["How ___ chairs are in the hall?", "many"]];
+  ["How ___ chairs are in the hall?", "many"], ...MUCH_MORE];
 const muchMany = () => { const [s, a] = pick(MUCH); return fill(s, a, ["much", "many", "some", "any"].filter((x) => x !== a), E({ n: 4, explain: { many: "many — things we can count (apples, pupils, cars).", much: "much — things we cannot count (water, rice, money, time).", some: "some — in positive sentences and polite requests.", any: "any — in questions and negative sentences." }[a] })); };
 const PERFECT_MORE = [["We ___ finished our project.", "have", ["has", "are", "did"]], ["Ali ___ visited Langkawi twice.", "has", ["have", "is", "was"]], ["They have ___ the room.", "cleaned", ["clean", "cleaning", "cleans"]],
   ["I have never ___ a dinosaur.", "seen", ["saw", "see", "seeing"]], ["My parents ___ bought a new car.", "have", ["has", "is", "was"]], ["She has ___ a letter to her friend.", "written", ["wrote", "write", "writing"]],
@@ -402,7 +404,7 @@ const COND = [["If it rains, we ___ stay at home.", "will", ["would", "did", "ar
   ["If we plant trees, the air ___ cleaner.", "will be", ["was", "were", "be"]],
   ["If you heat water to 100 °C, it ___.", "boils", ["boil", "boiled", "will boiled"]],
   ["If it ___ tomorrow, we will not go out.", "rains", ["rain", "rained", "will rain"]],
-  ["If you touch fire, you ___ get burnt.", "will", ["did", "was", "are"]]];
+  ["If you touch fire, you ___ get burnt.", "will", ["did", "was", "are"]], ...COND_MORE];
 const conditionals = () => { const [s, a, ds] = pick(COND); return fill(s, a, ds, E({ explain: /^will/.test(a) ? "If + present tense, … will + verb (something that will happen)." : /^If [^,]*___/.test(s) ? "After \"if\", use the present tense (not will)." : "A fact that is always true: if + present, present." })); };
 const PUNC = [["My name is Aina.", ["my name is aina.", "My name is aina", "my Name is Aina."]], ["Where do you live?", ["Where do you live.", "where do you live?", "Where do you live!"]], ["It's Ali's bag.", ["Its Alis bag.", "It's Alis' bag.", "Its' Ali's bag."]],
   ["We visited Kuala Lumpur in May.", ["we visited kuala lumpur in may.", "We visited kuala lumpur in May.", "We visited Kuala Lumpur in may"]], ["What a beautiful day!", ["What a beautiful day?", "what a beautiful day!", "What a beautiful day"]],
@@ -416,12 +418,12 @@ const PUNC = [["My name is Aina.", ["my name is aina.", "My name is aina", "my N
   ["My brother's bicycle is blue.", ["My brothers bicycle is blue.", "My brother's Bicycle is blue.", "my brother's bicycle is blue."]],
   ["We're going to the zoo on Sunday.", ["Were going to the zoo on Sunday.", "We're going to the zoo on sunday.", "we're going to the zoo on Sunday."]],
   ["Can I borrow your pencil, please?", ["Can I borrow your pencil, please.", "can I borrow your pencil, please?", "Can i borrow your pencil, please?"]],
-  ["Puan Lim teaches us English.", ["puan lim teaches us English.", "Puan Lim teaches us english.", "Puan lim teaches us English."]]];
+  ["Puan Lim teaches us English.", ["puan lim teaches us English.", "Puan Lim teaches us english.", "Puan lim teaches us English."]], ...PUNC_MORE];
 const punctuation = () => { const [r, ws] = pick(PUNC); return mcq("Which sentence is written correctly?", r, ws, E({ explain: "Check: a capital letter at the start and for names, places, days and months; the right mark at the end (. ? !); commas in lists; ' to show who owns something." })); };
 const PASS = [["Ali wrote the letter.", "The letter was written by Ali.", "written", "wrote"], ["The cat ate the fish.", "The fish was eaten by the cat.", "eaten", "ate"], ["Siti cleaned the room.", "The room was cleaned by Siti.", "cleaned", "clean"],
   ["The boys painted the wall.", "The wall was painted by the boys.", "painted", "paint"], ["My mother baked the cake.", "The cake was baked by my mother.", "baked", "bake"], ["Mr Lim drove the bus.", "The bus was driven by Mr Lim.", "driven", "drove"],
   ["The dog chased the ball.", "The ball was chased by the dog.", "chased", "chase"], ["Ravi broke the window.", "The window was broken by Ravi.", "broken", "broke"], ["The pupils planted the trees.", "The trees were planted by the pupils.", "planted", "plant"],
-  ["The teacher marked our books.", "Our books were marked by the teacher.", "marked", "mark"]];
+  ["The teacher marked our books.", "Our books were marked by the teacher.", "marked", "mark"], ...PASS_MORE];
 const passive = () => { const [act, pas, pp, wrong] = pick(PASS); const [subj, rest] = pas.split(/ (?:was|were) /); const be = /\bwere\b/.test(pas) ? "were" : "was"; return pick([
   () => mcq(`Choose the passive sentence: "${act}"`, pas, [pas.replace(pp, wrong), act.replace(/\.$/, "") + " by them.", pas.replace(be, be === "was" ? "were" : "was")].filter((x) => x !== pas), E({ explain: `Passive: the object comes first + was/were + past participle (${pp}) + by + the doer.` })),
   () => fill(`${subj} ___ ${rest}`, be, ["was", "were", "is", "be"].filter((x) => x !== be), E({ explain: `${subj} is ${be === "was" ? "one thing → was" : "more than one → were"} (past).` })),

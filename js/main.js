@@ -23,7 +23,7 @@ import { ibuList, ibuView } from "./pages/ibu.js";
 import { plannerList, plannerView } from "./pages/planner.js";
 import { tipsList, tipsView } from "./pages/tips.js";
 import { privacyPage } from "./pages/privacy.js";
-import { schoolHome, schoolChapter, schoolPlay, schoolReview, schoolDaily, schoolPrint, nextTopic, subjectProgress, chapterStars } from "./pages/school.js";
+import { schoolHome, schoolChapter, schoolPlay, schoolReview, schoolSmart, schoolDaily, schoolPrint, nextTopic, subjectProgress, chapterStars } from "./pages/school.js";
 import { schoolReport, schoolReportHtml } from "./school/report.js";
 import { loadReview } from "./school/review.js";
 import { SUBJECTS, gradeOf, gradeLabel, parseActivity, subjectById, topicById, STAGES, REVIEW_ID, DAILY_FAMILY } from "./school/curriculum.js";
@@ -63,6 +63,7 @@ const routes = [
   ["/sekolah/bab/:subject/:year/:topic", schoolChapter, { auth: true, child: true, nav: "learn" }],
   ["/sekolah/main/:subject/:year/:topic/:stage", schoolPlay, { auth: true, child: true, nav: "learn", focus: true }],
   ["/sekolah/ulang-kaji", schoolReview, { auth: true, child: true, nav: "learn", focus: true }],
+  ["/sekolah/pintar", schoolSmart, { auth: true, child: true, nav: "learn", focus: true }],
   ["/sekolah/harian", schoolDaily, { auth: true, child: true, nav: "learn", focus: true }],
   ["/sekolah/cetak/:subject/:year/:topic", schoolPrint, { auth: true, child: true, nav: "learn" }],
   ["/games", gamesList, { auth: true, child: true, nav: "games" }],
@@ -380,7 +381,7 @@ function hubPage(el) {
     { key: "nombor", label: "Pulau Nombor", sub: g ? `Matematik ${gradeLabel(g)}` : "Games nombor", href: g ? `#/sekolah?t=${g}&s=mat` : "#/games?cat=matematik", stars: g ? subj("mat") : gStars((x) => x.cat === "matematik") },
     { key: "kata", label: "Pulau Kata", sub: g ? "Bahasa Melayu & English" : "Huruf & perkataan", href: g ? `#/sekolah?t=${g}&s=bm` : "#/games?cat=bahasa", stars: g ? subj("bm") + subj("en") : gStars((x) => x.cat === "bahasa") },
     { key: "cerita", label: "Pulau Cerita", sub: "Buku cerita bersuara", href: "#/buku", stars: sectionProgress(SECTIONS.find((x) => x.key === "buku"), c.id) },
-    { key: "kuiz", label: "Arena Kuiz", sub: "Cabaran harian", href: g ? "#/sekolah/harian" : "#/sekolah", stars: null },
+    { key: "kuiz", label: "Arena Kuiz", sub: "Latihan Pintar Pipi", href: g ? "#/sekolah/pintar" : "#/sekolah", stars: null },
     { key: "main", label: "Pulau Permainan", sub: "Semua games", href: "#/games", stars: gStars(() => true) },
     { key: "sains", label: "Pulau Sains", sub: g ? `Sains ${gradeLabel(g)}` : "Sains & dunia", href: g ? `#/sekolah?t=${g}&s=sai` : "#/games?cat=dunia", stars: g ? subj("sai") : gStars((x) => x.cat === "dunia") },
   ];

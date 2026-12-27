@@ -30,8 +30,9 @@ export function learnPage(el) {
         <h1>${g ? `${esc(gradeLabel(g))}` : "Prasekolah"}: jom teruskan!</h1>
         <p class="k-sub">${g ? `⭐ ${allStars} / ${allMax} bintang Sekolah tahun ini` : "Mula dengan buku cerita, pensel warna & games prasekolah — atau cuba Tahun 1."}</p>
         <div class="row" style="margin-top:10px">
-          <a class="btn" href="#/sekolah/harian">🗓️ Cabaran Harian</a>
-          <a class="btn sun" href="#/sekolah/ulang-kaji">🔁 Ulang Kaji</a>
+          <a class="btn smart-btn" href="#/sekolah/pintar" data-smart>🧠 Latihan Pintar Pipi</a>
+          <a class="btn ghost" href="#/sekolah/harian">🗓️ Cabaran Harian</a>
+          <a class="btn ghost" href="#/sekolah/ulang-kaji">🔁 Ulang Kaji</a>
         </div>
       </div>
     </section>

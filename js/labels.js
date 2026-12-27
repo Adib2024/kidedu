@@ -4,7 +4,7 @@ import { SECTIONS } from "./sections.js";
 import { parseActivity, subjectById, topicById, STAGES, REVIEW_ID, DAILY_FAMILY } from "./school/curriculum.js";
 
 export function schoolLabel(id) {
-  if (id === REVIEW_ID) return "Ulang Kaji Pintar";
+  if (id === REVIEW_ID) return "Ulang Kaji / Latihan Pintar";
   if (id.startsWith(DAILY_FAMILY + ":")) return `Cabaran Harian (${id.split(":")[2]})`;
   const p = parseActivity(id) || parseActivity(`${id}-latihan`);
   if (!p) return null;

@@ -755,6 +755,29 @@ await scenario("sekolah: daily challenge, printable sheet, Darjah in child profi
   assert.match(await b.text(".school-hero"), /Tahun 6/);
 });
 
+await scenario("Pipi Pintar: plan explains why, round mixes due review + weak chapter, saves and clears review", async (b) => {
+  await schoolKid(b, 3);
+  await b.eval(`import('/js/store.js').then(async ({ store }) => {
+    const A = (r, w) => [...Array(r).fill({ q: 'x', a: '1', c: '1' }), ...Array(w).fill({ q: 'x', a: '2', c: '1' })];
+    await store.record('sek:mat-t3:pecahan-setara-latihan', 'sekolah', { score: 2, total: 10, answers: A(2, 8), durationMs: 120000 });
+    const rv = await import('/js/school/review.js');
+    await rv.addMistakes(store.activeChild.id, [{ type: 'mcq', prompt: '7 + 5 = ?', answer: '12', choices: ['10', '11', '12', '13'], lang: 'ms', topic: 'mat-t3:tambah' }]);
+  })`);
+  await b.click(".kidnav a[href='#/belajar']");
+  await b.waitFor("[data-smart]");
+  await b.click("[data-smart]");
+  await b.waitFor(".smart-plan li");
+  const plan = await b.text(".smart-plan");
+  assert.match(plan, /pernah tersalah/);
+  assert.match(plan, /8 daripada 10 jawapan salah/);
+  assert.match(plan, /Bab baharu/);
+  await b.click("[data-start]");
+  await playSchool(b);
+  const last = await b.eval("import('/js/store.js').then(async m => (await m.store.attempts())[0])");
+  assert.equal(last.activity_id, "sek:ulang-kaji");
+  assert.equal(last.answers.length, 10);
+});
+
 await scenario("sekolah: Sains chapter plays and saves; listening questions show a 🎧 button and picture answers; print uses the written form", async (b) => {
   await schoolKid(b, 4);
   await b.hash("#/sekolah?t=4&s=sai");
@@ -1039,7 +1062,7 @@ await scenario("Kids Mode nav, locked Parent Mode with real metrics, focus while
 }, { gate: true });
 
 // ------------------------------------------------------------------ layout
-const ROUTES = ["/sekolah", "/sekolah?t=6&s=bm", "/sekolah/bab/mat/4/koordinat", "/sekolah/main/en/1/sentences-1/latihan", "/sekolah/main/mat/2/darab-asas/masa", "/sekolah/ulang-kaji", "/sekolah/harian", "/sekolah/cetak/mat/5/purata", "/sekolah?t=5&s=sai", "/sekolah/main/en/3/listen-3/latihan", "/sekolah/main/sai/6/kelajuan/latihan", "/privasi", "/admin", "/app", "/games", "/games/bijak-sifir", "/peta", "/peta/rumah-pokok", "/buku", "/buku/oyen-berkongsi", "/worksheet", "/worksheet/meet-letter", "/pensel", "/pensel/colour-object", "/pensel/bentuk-warna", "/zon-ibu", "/ibu", "/ibu/emosi-ibu", "/ibu/ibu-okay", "/ibu/impian-ibu", "/planner", "/planner/tabiat", "/planner/jadual", "/planner/menu", "/planner/tenang", "/tips", "/tips/masa-skrin", "/ganjaran", "/laporan", "/tetapan", "/anak", "/belajar", "/saya", "/ibubapa", "/kawalan", "/tiada"];
+const ROUTES = ["/sekolah", "/sekolah?t=6&s=bm", "/sekolah/bab/mat/4/koordinat", "/sekolah/main/en/1/sentences-1/latihan", "/sekolah/main/mat/2/darab-asas/masa", "/sekolah/ulang-kaji", "/sekolah/pintar", "/sekolah/harian", "/sekolah/cetak/mat/5/purata", "/sekolah?t=5&s=sai", "/sekolah/main/en/3/listen-3/latihan", "/sekolah/main/sai/6/kelajuan/latihan", "/privasi", "/admin", "/app", "/games", "/games/bijak-sifir", "/peta", "/peta/rumah-pokok", "/buku", "/buku/oyen-berkongsi", "/worksheet", "/worksheet/meet-letter", "/pensel", "/pensel/colour-object", "/pensel/bentuk-warna", "/zon-ibu", "/ibu", "/ibu/emosi-ibu", "/ibu/ibu-okay", "/ibu/impian-ibu", "/planner", "/planner/tabiat", "/planner/jadual", "/planner/menu", "/planner/tenang", "/tips", "/tips/masa-skrin", "/ganjaran", "/laporan", "/tetapan", "/anak", "/belajar", "/saya", "/ibubapa", "/kawalan", "/tiada"];
 for (const width of [360, 1280]) {
   await scenario(`no horizontal overflow on ${ROUTES.length} routes at ${width}px`, async (b) => {
     await guest(b);

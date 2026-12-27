@@ -4,7 +4,7 @@ import { MATH } from "./gen-math.js";
 import { BM } from "./gen-bm.js";
 import { EN } from "./gen-en.js";
 import { SAINS } from "./gen-sains.js";
-import { makeSet } from "./qkit.js";
+import { makeSet, remix } from "./qkit.js";
 
 export const SUBJECTS = [
   { id: "mat", title: "Matematik", short: "Mat", emoji: "🧮", color: "#ddf3ff", accent: "#0b78c2", boss: "🐉", bossName: "Naga Nombor", lang: "ms", data: MATH },
@@ -35,7 +35,7 @@ export function topics(subject, year) {
 }
 export const topicById = (subject, year, id) => topics(subject, year).find((t) => t.id === id) || null;
 /** A round of questions for a topic (always QUESTIONS_PER_ROUND, distinct where possible). */
-export const roundFor = (t, n = QUESTIONS_PER_ROUND, { avoid } = {}) => makeSet(t.gen, n, 60, { avoid }).map((q) => ({ ...q, lang: q.lang || t.lang, topic: `${t.subject}-t${t.year}:${t.id}` }));
+export const roundFor = (t, n = QUESTIONS_PER_ROUND, { avoid } = {}) => makeSet(() => remix(t.gen()), n, 60, { avoid }).map((q) => ({ ...q, lang: q.lang || t.lang, topic: `${t.subject}-t${t.year}:${t.id}` }));
 
 /** Parse "sek:mat-t3:pecahan-setara-bos" → parts (null if not a chapter attempt). */
 export function parseActivity(id) {

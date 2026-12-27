@@ -187,3 +187,24 @@ export function blend(...pairs) {
   };
 }
 export { rnd, pick, shuffle, sample };
+
+/**
+ * Another way to ask the same thing: a fill-in-the-blank becomes "true or false?" with either the right
+ * word or one of its distractors written into the sentence. Same skill, different form — so a child who
+ * plays a chapter many times meets far more distinct questions. Other question types pass through.
+ */
+export function remix(q, { chance = 0.3, rand = Math.random } = {}) {
+  const blank = q.type === "fill" && /___/.test(q.prompt);
+  const stem = q.type === "mcq" && /…$/.test(q.prompt.trim()) && !/<(svg|div|table)/i.test(q.prompt) && q.choices?.length >= 3; // "X ialah…" / "The plural of x is…"
+  if ((!blank && !stem) || q.listen || rand() >= chance) return q;
+  const wrong = q.choices.filter((c) => c !== q.answer);
+  if (!wrong.length) return q;
+  const truth = rand() < 0.5;
+  const shown = truth ? q.answer : wrong[Math.floor(rand() * wrong.length)];
+  const en = q.lang === "en";
+  const sentence = blank ? q.prompt.replace("___", `<mark class="tfw">${shown}</mark>`).replace(/^(<mark class="tfw">)(\p{Ll})/u, (m, b, c) => b + c.toUpperCase())
+    : `${q.prompt.trim().replace(/…$/, "").trim()} <mark class="tfw">${shown}</mark>.`;
+  const why = truth ? q.explain : `${en ? "The right answer is" : "Jawapan yang betul"}: ${q.answer}.${q.explain ? " " + q.explain : ""}`;
+  const base = en ? tfEn(`True or false? “${sentence}”`, truth) : tf(`Betul atau salah? “${sentence}”`, truth);
+  return { ...base, lang: q.lang, ...(q.visual ? { visual: q.visual } : {}), ...(why ? { explain: why } : {}) };
+}

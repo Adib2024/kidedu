@@ -1,7 +1,7 @@
 // Sekolah (Darjah 1–6): chapter path per year & subject, chapter page, play rounds (Latihan / Cabaran Masa /
 // Lawan Bos), Ulang Kaji Pintar, Cabaran Harian and printable practice sheets.
 import { store } from "../store.js";
-import { esc, toast, notFound, todayKey, confetti, pick } from "../util.js";
+import { esc, toast, notFound, todayKey, confetti, pick, shuffle } from "../util.js";
 import { showResult } from "../engine.js";
 import { mascot } from "../mascot.js";
 import {
@@ -9,7 +9,8 @@ import {
 } from "../school/curriculum.js";
 import { playRound, stepsHtml, LEVELS } from "../school/play.js";
 import { loadReview, addMistakes, applyReview, dueItems, buildReviewRound } from "../school/review.js";
-import { makeSet, plain, correctOf, silent, qKey } from "../school/qkit.js";
+import { makeSet, plain, correctOf, silent, qKey, difficulty } from "../school/qkit.js";
+import { planSmart } from "../school/smart.js";
 
 // ------------------------------------------------------------ question rotation
 // Remember what this child saw recently in each chapter, so the next round brings questions not yet seen.
@@ -249,6 +250,75 @@ export async function schoolReview(el) {
   };
   return () => ctl?.stop?.();
 }
+
+// ------------------------------------------------------------ Pipi Pintar (planned from this child's data)
+const KIND = { review: ["🔁", "Ulang kaji"], weak: ["🎯", "Perlu dikuatkan"], new: ["🌱", "Bab baharu"], refresh: ["🧠", "Jangan lupa"], more: ["➕", "Tambahan"] };
+/** Build the questions for a plan: saved review questions + fresh, not-recently-seen questions per slot. */
+export function smartQuestions(plan, reviewItems) {
+  const qs = buildReviewRound(reviewItems, null, plan.review);
+  const used = [];
+  for (const sl of plan.slots) {
+    const t = topicById(sl.subject, sl.year, sl.topic);
+    if (!t) continue;
+    const got = freshPool(t, sl.n).slice(0, sl.n).map((q) => ({ ...q, lang: q.lang || t.lang, topic: `${t.subject}-t${t.year}:${t.id}` }));
+    used.push([t, got]);
+    qs.push(...got);
+  }
+  // warm-up first: the easiest question opens the round, the rest are mixed (harder ones later for a weaker start)
+  const sorted = qs.map((q) => [difficulty(q), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const [first, ...rest] = sorted;
+  const ordered = plan.level === 0 ? sorted : first ? [first, ...shuffle(rest)] : [];
+  return { questions: ordered.slice(0, plan.review + plan.slots.reduce((n, x) => n + x.n, 0)), used };
+}
+export async function schoolSmart(el) {
+  const c = store.activeChild, grade = gradeOf(c) || 1;
+  const view = document.createElement("div");
+  view.className = "wrap page";
+  view.style.maxWidth = "760px";
+  el.replaceChildren(view);
+  view.innerHTML = `<div class="card center loading-card">${mascot("think", 80, "bob")}<p>Pipi sedang menyusun latihan untuk ${esc(c.name)}…</p></div>`;
+  const [items, attempts] = await Promise.all([loadReview(c.id).catch(() => []), store.attempts(c.id).catch(() => [])]);
+  if (!view.isConnected) return;
+  const plan = planSmart({ grade, attempts, starsOf: (id) => store.starsOf(id), reviewItems: items });
+  const lv = LEVELS[plan.level];
+  let ctl = null;
+  const rows = [
+    ...(plan.review ? [{ kind: "review", title: `${plan.review} soalan yang pernah tersalah`, emoji: "🔁", n: plan.review, reason: `${plan.due} soalan tiba masa untuk diulang` }] : []),
+    ...plan.slots,
+  ];
+  view.innerHTML = `<div class="pagehead"><a class="back" href="#/belajar" aria-label="Kembali">←</a><h1>Latihan Pintar Pipi</h1></div>
+    <section class="card pad-lg smart-intro">
+      <div class="smart-top">${mascot("cheer", 92, "bob")}<div><h2>Latihan khas untuk ${esc(c.name)}</h2>
+        <p class="muted">Pipi pilih ${SMART_TOTAL(rows)} soalan berdasarkan cara ${esc(c.name)} belajar — bukan soalan sama berulang-ulang.</p>
+        <p class="smart-level"><b>${lv[0]} Mula pada tahap ${lv[1]}</b>${plan.accuracy != null ? ` · ketepatan 14 hari lepas ${plan.accuracy}%` : " · belum cukup data, Pipi mula di tengah"}</p></div></div>
+      <h3 class="smart-h">Kenapa soalan ini?</h3>
+      <ul class="smart-plan">${rows.map((r) => `<li class="k-${r.kind}"><span class="sp-ico" aria-hidden="true">${KIND[r.kind][0]}</span>
+        <span class="sp-main"><b>${esc(r.emoji || "")} ${esc(r.title)}</b><small>${esc(KIND[r.kind][1])} · ${esc(r.reason)}</small></span><span class="sp-n">${r.n}</span></li>`).join("")}</ul>
+      <button class="btn big" data-start>Mula Latihan ▶</button>
+    </section>`;
+  view.querySelector("[data-start]").onclick = () => {
+    const { questions, used } = smartQuestions(plan, items);
+    view.innerHTML = `<h1 class="sr-only">Latihan Pintar Pipi</h1><div data-play></div>`;
+    ctl = playRound(view.querySelector("[data-play]"), {
+      questions, mode: "latihan", subject: { accent: "#2f7fd8", lang: "ms" },
+      onExit: () => (location.hash = "/belajar"),
+      onFinish: (r) => {
+        for (const [t, qs] of used) markSeen(t, qs);
+        finishRound(view, r, {
+          id: REVIEW_ID, subj: { boss: "🧠", bossName: "" }, title: "Latihan Pintar Pipi", mode: "latihan",
+          onSaved: async () => {
+            const results = questions.map((q, k) => ({ id: q.reviewId, ok: r.answers[k] && r.answers[k].a === r.answers[k].c })).filter((x) => x.id);
+            const mastered = results.length ? await applyReview(c.id, results).catch(() => 0) : 0;
+            if (mastered) toast(`👑 ${mastered} soalan dikuasai!`, 3200);
+          },
+          actions: () => [{ label: "🧠 Latihan baharu", cls: "", onClick: () => schoolSmart(el) }, { label: "📚 Belajar", cls: "ghost", onClick: () => (location.hash = "/belajar") }],
+        });
+      },
+    });
+  };
+  return () => ctl?.stop?.();
+}
+const SMART_TOTAL = (rows) => rows.reduce((n, r) => n + r.n, 0);
 
 // ------------------------------------------------------------ Cabaran Harian
 export function schoolDaily(el) {
