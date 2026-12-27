@@ -90,3 +90,31 @@ export function attemptsCsv(attempts, label) {
   });
   return "\ufeff" + [head.map(q).join(","), ...lines].join("\r\n");
 }
+
+/**
+ * A short, shareable weekly note for parents — plain sentences built only from recorded data.
+ * `sum` = periodSummary(attempts, 7); `strong` = strengths(rows); `weak` = weakSpots(attempts); label(fam) → name.
+ */
+export function weeklyNote({ name, sum, strong = [], weak = [], streakNow = 0, label = (f) => f }) {
+  const lines = [];
+  if (!sum.count) {
+    lines.push(`${name} belum membuat aktiviti dalam 7 hari lepas.`);
+    lines.push("Cadangan: mulakan dengan 10 minit sehari — cabaran harian di halaman Utama sesuai untuk permulaan.");
+    return lines;
+  }
+  const diff = sum.count - sum.prevCount;
+  const trend = !sum.prevCount ? "" : diff > 0 ? ` (${diff} lebih banyak daripada minggu sebelumnya)` : diff < 0 ? ` (${-diff} kurang daripada minggu sebelumnya)` : " (sama seperti minggu sebelumnya)";
+  lines.push(`${name} menyelesaikan ${sum.count} aktiviti dalam 7 hari lepas${trend}, dan memperoleh ${sum.starsEarned} bintang.`);
+  lines.push(`Aktif ${sum.activeDays} daripada 7 hari${sum.minutes ? ` · ${sum.minutes} minit belajar direkod` : ""}${streakNow >= 2 ? ` · 🔥 ${streakNow} hari berturut-turut` : ""}.`);
+  if (strong.length) lines.push(`Kekuatan: ${strong.slice(0, 2).map((s) => label(s.family)).join(", ")}.`);
+  if (weak.length) {
+    const w = weak[0];
+    lines.push(`Perlu latihan: ${label(w.family)} (${w.wrong} daripada ${w.answered} jawapan salah dalam 14 hari).`);
+    lines.push("Cadangan: buka Ulang Kaji atau Pipi Pintar — soalan yang pernah salah akan diulang.");
+  } else if (sum.activeDays < 4) {
+    lines.push("Cadangan: cuba sedikit setiap hari — belajar 10 minit sehari lebih berkesan daripada sekali gus.");
+  } else {
+    lines.push("Cadangan: teruskan! Cuba bab baharu atau naikkan tahap kesukaran.");
+  }
+  return lines;
+}

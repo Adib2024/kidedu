@@ -1815,3 +1815,5 @@ body.focus[data-isle] #view { position: relative; z-index: 1; }
 .mini-bars .mb { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
 .mini-bars .mb i { width: 100%; max-width: 26px; background: #7c9cff; border-radius: 6px 6px 2px 2px; }
 .mini-bars .mb span { position: absolute; bottom: -18px; font-size: .7rem; color: #6b7280; }
+.weekly .wk-lines { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.weekly .wk-lines li { line-height: 1.45; }

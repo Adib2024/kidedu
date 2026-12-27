@@ -1185,6 +1185,10 @@ await scenario("Kids Mode nav, locked Parent Mode with real metrics, focus while
   assert.match(await b.text(".kpis"), /Aktiviti selesai\s*2/);
   assert.match(await b.text(".kpis"), /Masa belajar direkod\s*4\s*min/);
   assert.match(await b.text(".kpis"), /Bintang diperoleh\s*5/);
+  assert.match(await b.text(".weekly"), /menyelesaikan 2 aktiviti dalam 7 hari lepas.*memperoleh 5 bintang/s, "weekly note uses the same records");
+  await b.eval("navigator.share = undefined; window.__copied = null; navigator.clipboard.writeText = async (t) => { window.__copied = t; }");
+  await b.click("[data-share-week]"); await b.wait(300);
+  assert.match(await b.eval("window.__copied"), /^Ilmora — ringkasan minggu ini/);
   assert.match(await b.text(".recent"), /Bijak Sifir/);
   // screen-time limit: off by default, set 15 min, usage reaches it → rest screen; parent can extend
   await b.hash("/kawalan");

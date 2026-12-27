@@ -6,7 +6,7 @@ import { autoSpeakOn, setAutoSpeak } from "../engine.js";
 import { levelInfo, levelTitle, streak, weakSpots } from "../progression.js";
 import { gradeOf, gradeLabel } from "../school/curriculum.js";
 import { learningProfile } from "../school/smart.js";
-import { dailySeries, periodSummary, categoryProgress, strengths, gameCompletion, minutesOf, attemptsCsv } from "../analytics.js";
+import { dailySeries, periodSummary, categoryProgress, strengths, gameCompletion, minutesOf, attemptsCsv, weeklyNote } from "../analytics.js";
 import { activityLabel, familyLabel, CATEGORY_LABEL } from "../labels.js";
 import { earnedBadges } from "../badges.js";
 import { gateEnabled, setGateEnabled, closeGate } from "../gate.js";
@@ -77,6 +77,7 @@ export async function parentHome(el, _p, query) {
   const totalMin = minutesOf(attempts);
   const completed = rows.filter((r) => r.stars > 0).length;
   const capped = attempts.length >= 200;
+  const week = weeklyNote({ name: c.name, sum: periodSummary(attempts, 7), strong, weak, streakNow: st.current, label: familyLabel });
 
   box.innerHTML = `
     ${failed ? `<div class="palert">Sejarah aktiviti tidak dapat dimuat (semak internet). Angka mungkin tidak lengkap.</div>` : ""}
@@ -86,6 +87,10 @@ export async function parentHome(el, _p, query) {
       <a class="btn sm ghost" href="#/laporan">Laporan penuh →</a>
     </section>
 
+    <section class="pcard weekly" aria-labelledby="wk-h">
+      <div class="pcard-h"><h2 id="wk-h">📝 Minggu ini</h2><button class="btn sm ghost" data-share-week>📤 Kongsi</button></div>
+      <ul class="wk-lines">${week.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+    </section>
     <section class="kpis" aria-label="Petunjuk utama (${range} hari)">
       <div class="kpi-c"><span class="kl">Aktiviti selesai</span><b>${sum.count}</b>${delta(sum.count, sum.prevCount)}<small>${range} hari lepas</small></div>
       <div class="kpi-c"><span class="kl">Masa belajar direkod</span><b>${sum.minutes}<i> min</i></b>${delta(sum.minutes, sum.prevMinutes)}<small>${sum.timed}/${sum.count} aktiviti bermasa</small></div>
@@ -143,6 +148,13 @@ export async function parentHome(el, _p, query) {
     </div>
     <div class="pcard install-p">${installCard()}</div>`;
   box.querySelector("[data-csv]").onclick = () => downloadCsv(c, attempts);
+  box.querySelector("[data-share-week]").onclick = async () => {
+    const text = `Ilmora — ringkasan minggu ini (${c.name})\n• ${week.join("\n• ")}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Ringkasan Ilmora", text });
+      else { await navigator.clipboard.writeText(text); toast("Ringkasan disalin — tampal dalam WhatsApp 📋"); }
+    } catch (e) { if (e?.name !== "AbortError") toast("Tidak dapat dikongsi. Salin teks secara manual."); }
+  };
   bindInstall(box);
 }
 
