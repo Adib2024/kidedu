@@ -366,6 +366,12 @@ function childLoginPage(el, _p, query) {
     toast(`Hai, ${store.activeChild?.name || "kawan"}! 👋 Peranti ini sudah disambung.`);
     go("/app");
   });
+  // opened from the QR code: connect straight away (once per code, so a refused code is not retried in a loop)
+  const qrCode = (query.kod || "").replace(/[^a-z0-9]/gi, "").toUpperCase();
+  if (tab === "kod" && qrCode.length === 6 && sessionStorage.getItem("ppl_qr_tried") !== qrCode) {
+    sessionStorage.setItem("ppl_qr_tried", qrCode);
+    setTimeout(() => el.querySelector("[data-f]")?.requestSubmit(), 300);
+  }
 }
 function deviceOnly(el, noKids) {
   el.innerHTML = `<div class="wrap page"><section class="card pad-lg center device-only">

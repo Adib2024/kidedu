@@ -549,6 +549,7 @@ await scenario("child devices: Kod Keluarga connects a kids-only device; family 
   await b.click("[data-code]");
   await b.waitFor(".link-code .code");
   const code = (await b.text(".link-code .code")).trim();
+  assert.match(await b.eval("document.querySelector('.qr-box svg.qr')?.getAttribute('aria-label') || ''"), /Kod QR/, "code is also shown as a QR code");
   assert.match(code, /^[A-Z2-9]{3}-[A-Z2-9]{3}$/);
   await b.waitFor("[data-fam]");
   await b.eval(`(()=>{const f=document.querySelector('[data-fam]'); f.family.value='Keluarga-E2E'; f.requestSubmit();})()`);
@@ -606,6 +607,13 @@ await scenario("child devices: Kod Keluarga connects a kids-only device; family 
   await b.wait(1200);
   assert.match(await b.text(".child-chip"), /Angah/);
   assert.equal(await b.eval("import('/js/store.js').then(m => m.store.children.length)"), 1, "PIN device sees only that child");
+  // scanning the QR code opens the child login with the code filled in and connects straight away
+  await b.eval("import('/js/store.js').then(m => m.store.signOut())");
+  sb.db.codes.push({ code: "QRTST2", parent, exp: Date.now() + 600e3 });
+  await b.goto("about:blank"); await b.goto(CLOUD + "#/masuk-anak?kod=QRT-ST2"); await b.wait(2000);
+  assert.equal(await b.eval("location.hash"), "#/app", "QR link connects without pressing Masuk");
+  assert.equal(await b.eval("import('/js/store.js').then(m => m.store.children.length)"), 2, "Kod Keluarga device sees every child");
+  assert.equal(sb.db.codes.some((c) => c.code === "QRTST2"), false, "the code is used up");
 }, { allow: /status of (400|401|403) .*rpc\/(device_|set_child_pin)/ });
 
 await scenario("Google sign-in: button only when enabled in Supabase; returns signed in; cancel explains", async (b) => {
