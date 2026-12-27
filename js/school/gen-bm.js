@@ -269,12 +269,19 @@ const susunAyat = (long) => () => {
   const words = long ? [s, v, ...o.split(" "), ...k.split(" ")] : [s, v, ...o.split(" ")];
   return order("Susun perkataan menjadi ayat yang betul.", words, { joiner: " ", explain: `Siapa (${s}) → buat apa (${v}) → apa (${o})${long ? ` → di mana/bila (${k})` : ""}.` });
 };
+const HURUF_BESAR = [["Saya pergi ke sekolah.", true], ["Adik bermain bola.", true], ["Ibu membeli sayur di pasar.", true], ["Kami suka membaca buku.", true],
+  ["Ayah mencuci kereta.", true], ["Kakak menyiram bunga.", true], ["Siapakah nama kamu?", true], ["Wah, cantiknya pelangi itu!", true],
+  ["Datuk tinggal di kampung.", true], ["Kucing itu comel.", true], ["Abang membaiki basikal.", true], ["Di manakah beg saya?", true]];
+const SENARAI = [["epal", "oren", "pisang", "."], ["pensel", "pemadam", "pembaris", "."], ["roti", "susu", "telur", "."], ["buku", "beg", "kasut", "."],
+  ["ikan", "ayam", "sayur", "."], ["gula", "garam", "tepung", "."], ["baju", "seluar", "tudung", "."], ["cat air", "berus", "kertas", "."]];
 const tandaBaca = blend(
   [2, () => { const [s, t] = pick([["Siapakah nama kamu", "?"], ["Saya suka makan nasi lemak", "."], ["Wah, cantiknya bunga itu", "!"], ["Di manakah rumah kamu", "?"], ["Adik sedang tidur", "."], ["Aduh, sakitnya", "!"],
     ["Bilakah kamu pulang", "?"], ["Ibu memasak di dapur", "."], ["Syabas, kamu menang", "!"], ["Berapakah harga buku ini", "?"], ["Kami pergi ke taman", "."], ["Hore, esok cuti", "!"],
     ["Mengapakah kamu ketawa", "?"], ["Ayah membaca surat khabar", "."], ["Tolong, ada api", "!"], ["Bagaimanakah cara membuat wau", "?"], ["Kucing itu tidur di atas sofa", "."], ["Wah, besarnya rumah itu", "!"],
     ["Siapakah guru kelas kamu", "?"], ["Hari ini hari Isnin", "."]]); return mcq(`Tanda baca yang sesuai: "${s}☐"`, t, [".", "?", "!", ","], { n: 4, explain: { "?": "Ayat yang bertanya diakhiri tanda soal (?).", ".": "Ayat penyata biasa diakhiri noktah (.).", "!": "Ayat yang menunjukkan perasaan kuat (wah, aduh, hore) diakhiri tanda seru (!)." }[t] }); }],
-  [1, () => tf(`"saya pergi ke sekolah." — ayat ini betul.`, false, { explain: "Ayat mesti bermula dengan huruf besar: Saya pergi ke sekolah." })],
+  [1, () => { const [x, ok] = pick(HURUF_BESAR); return tf(`"${ok ? x : x[0].toLowerCase() + x.slice(1)}" — ayat ini betul.`, ok, { explain: ok ? "Betul: ayat bermula dengan huruf besar dan diakhiri tanda baca." : `Ayat mesti bermula dengan huruf besar: ${x}` }); }],
+  [1, () => { const [a, b, c, d] = pick(SENARAI); return mcq(`Tanda baca yang sesuai: "Saya membeli ${a}☐ ${b} dan ${c}${d}"`, ",", [".", "?", "!", ","], { n: 4, explain: "Koma (,) memisahkan senarai benda: " + `${a}, ${b} dan ${c}.` }); }],
+  [1, () => { const [x] = pick(HURUF_BESAR.filter((h) => h[1])); const bad = [x.toLowerCase(), x.slice(0, -1), x[0].toLowerCase() + x.slice(1, -1) + ","]; return mcq("Pilih ayat yang ditulis dengan <b>betul</b>.", x, bad, { explain: `Huruf besar di awal ayat dan tanda baca di hujung: ${x}` }); }],
 );
 const ejaan = () => { const [r, w] = pick(EJAAN); return mcq("Pilih ejaan yang <b>betul</b>.", r, [w, r.replace(/a/, "e"), r + "h"].filter((x) => x !== r), { explain: `Ejaan baku: ${r} (bukan ${w}).` }); };
 const kataGanda = blend(

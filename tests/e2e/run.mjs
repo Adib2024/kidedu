@@ -584,6 +584,14 @@ await scenario("child devices: Kod Keluarga connects a kids-only device; family 
   await b.eval(`(async()=>{ for (const e of [...document.querySelectorAll('.target')].map(x=>x.dataset.t)) { [...document.querySelectorAll('.scene .it')].find(x=>x.textContent===e).click(); await new Promise(r=>setTimeout(r,120)); } })()`);
   await b.wait(1500);
   assert.ok([...sb.db.progress.values()].some((r) => r.parent_id === parent), "attempt saved for the family");
+  // screen time used on the tablet is reported to the family account (its own key only)
+  const day = await b.eval("import('/js/util.js').then(m => m.todayKey())");
+  const kid = await b.eval("import('/js/store.js').then(m => m.store.children[0].id)");
+  await b.eval(`localStorage.setItem('ppl_use_${kid}', JSON.stringify({'${day}': 1200}))`);
+  await b.eval("import('/js/store.js').then(m => m.store.syncUsage({ force: true }))");
+  const useKey = [...sb.db.kv.keys()].find((k) => k.startsWith(parent + "|screen-use:" + kid + ":"));
+  assert.ok(useKey, "usage saved under the device's own key");
+  assert.equal(sb.db.kv.get(useKey)[day], 1200);
   // parent disconnects the tablet → the device is told and sent to the child login
   sb.db.devices = sb.db.devices.filter((d) => d.label !== "Tablet Along");
   await b.goto("about:blank"); await b.goto(CLOUD + "#/app"); await b.wait(1200);
@@ -620,6 +628,43 @@ await scenario("Google sign-in: button only when enabled in Supabase; returns si
   assert.equal(await b.eval("import('/js/store.js').then(m => m.store.user.name)"), "Ibu Google");
   sb.google = false;
 }, { allow: /status of 401 .*auth\/v1\/user/ });
+
+await scenario("offline: progress is kept on the device, the app opens offline, and it is sent when back online", async (b) => {
+  await b.goto(CLOUD + "#/daftar");
+  await b.eval("localStorage.setItem('ppl_autospeak','off')");
+  await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.name.value='Ibu Offline'; f.email.value='offline@e2e.my'; f.password.value='rahsia123'; f.requestSubmit();})()`);
+  await b.wait(1200);
+  await b.eval(`(()=>{const f=document.querySelector('[data-f]'); f.name.value='Iman'; f.requestSubmit();})()`);
+  await b.wait(1000);
+  const parent = [...sb.db.users.values()].find((e) => e.user.email === "offline@e2e.my").user.id;
+  sb.down = true;
+  try {
+    await b.hash("/peta/awan-imaginasi?s=0");
+    await b.eval(`(async()=>{ for (const e of [...document.querySelectorAll('.target')].map(x=>x.dataset.t)) { [...document.querySelectorAll('.scene .it')].find(x=>x.textContent===e).click(); await new Promise(r=>setTimeout(r,120)); } })()`);
+    await b.wait(1500);
+    assert.match(await b.text("#toast"), /Tiada internet/);
+    assert.equal(await b.eval("import('/js/store.js').then(m => m.store.pending())"), 1);
+    assert.equal([...sb.db.progress.values()].filter((r) => r.parent_id === parent).length, 0, "nothing reached the server yet");
+    // reopen the app with no connection: last-known data, stars shown, banner explains
+    await b.goto("about:blank"); await b.goto(CLOUD + "#/app"); await b.wait(1500);
+    assert.match(await b.text(".child-chip"), /Iman/);
+    assert.match(await b.text(".child-chip"), /⭐ 3/);
+    assert.match(await b.text(".offline-note"), /1<\/b>|1 aktiviti/);
+  } finally { sb.down = false; }
+  await b.eval("window.dispatchEvent(new Event('online'))");
+  await b.wait(2000);
+  assert.equal(await b.eval("import('/js/store.js').then(m => m.store.pending())"), 0);
+  assert.equal([...sb.db.progress.values()].filter((r) => r.parent_id === parent).length, 1, "sent when back online");
+  assert.equal(await b.exists(".offline-note"), false);
+  // the parent's report adds screen time reported by the family's other devices
+  const day = await b.eval("import('/js/util.js').then(m => m.todayKey())");
+  const kid = await b.eval("import('/js/store.js').then(m => m.store.children[0].id)");
+  sb.db.kv.set(`${parent}|screen-use:${kid}:11111111-1111-4111-8111-111111111111`, { [day]: 900 });
+  await b.eval(`localStorage.setItem('ppl_use_${kid}', JSON.stringify({'${day}': 300}))`);
+  await b.eval("import('/js/store.js').then(m => m.store.syncUsage({ force: true }))");
+  assert.equal(await b.eval(`import('/js/screentime.js').then(m => m.usedToday('${kid}'))`), 1200, "this phone 5 min + tablet 15 min");
+  assert.ok([...sb.db.kv.keys()].some((k) => k.startsWith(`${parent}|screen-use:${kid}:`) && !k.endsWith("1111")), "this phone reported its own usage too");
+}, { allow: /status of 503/ });
 
 await scenario("cloud mode: expired session sends the user to login (no silent failures)", async (b) => {
   await b.goto(CLOUD + "#/daftar");
@@ -1089,6 +1134,9 @@ await scenario("cloud: quiz is scored by the server; admin can hide an activity 
   await b.reload();
   await b.hash("/admin");
   await b.waitFor('[data-pub="game:simpulan-bahasa"]');
+  await b.waitFor(".stat-tile");
+  assert.match(await b.text("[data-stats]"), /Keluarga[\s\S]*Anak[\s\S]*Aktiviti sehari/);
+  assert.doesNotMatch(await b.text("[data-stats]"), /@/, "no e-mails in the usage stats");
   await b.click('[data-pub="game:simpulan-bahasa"]');
   await b.wait(500);
   assert.equal(sb.db.activities.get("game:simpulan-bahasa").published, false);

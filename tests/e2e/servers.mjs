@@ -65,6 +65,7 @@ export function mockSupabase(port, { catalog = [] } = {}) {
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
     const out = (code, obj) => { res.writeHead(code, { ...cors, "Content-Type": "application/json" }); res.end(obj === undefined ? "" : JSON.stringify(obj)); };
     if (req.method === "OPTIONS") return out(204);
+    if (srv.down) return out(503, { message: "down" }); // simulates no connection / outage
     const u = new URL(req.url, "http://x");
     const body = await new Promise((r) => { let d = ""; req.on("data", (c) => (d += c)); req.on("end", () => r(d ? JSON.parse(d) : null)); });
     // Google sign-in: a browser navigation (no apikey header), like Supabase's /authorize → Google → callback
@@ -140,7 +141,8 @@ export function mockSupabase(port, { catalog = [] } = {}) {
         return out(200, DB.kv.get(d.parent + "|" + k) ?? null);
       }
       if (u.pathname.endsWith("device_kv_set")) {
-        if (!(DEVKEY.test(k) && ok(child))) return out(403, { message: "key_not_allowed" });
+        const use = /^screen-use:([0-9a-f-]{36}):([0-9a-f-]{36})$/.exec(k);
+        if (!((DEVKEY.test(k) && ok(child)) || (use && use[2] === d.id && ok(use[1])))) return out(403, { message: "key_not_allowed" });
         if (body.p_value == null) DB.kv.delete(d.parent + "|" + k); else DB.kv.set(d.parent + "|" + k, body.p_value);
         return out(204);
       }
@@ -235,6 +237,11 @@ export function mockSupabase(port, { catalog = [] } = {}) {
       Object.assign(a, body);
       return out(200, [a]);
     }
+    if (u.pathname === "/rest/v1/rpc/admin_stats") {
+      if (!DB.admins.has(uid)) return out(403, { message: "admin_only" });
+      return out(200, { families: DB.users.size, children: DB.children.length, devices: (DB.devices || []).length, attempts_total: DB.attempts.length,
+        active_families_7d: 1, active_children_7d: 1, new_families_7d: DB.users.size, daily: [{ day: "2026-12-28", attempts: DB.attempts.length, children: 1 }], categories: { games: DB.attempts.length } });
+    }
     if (u.pathname === "/rest/v1/admin_audit") return out(200, DB.admins.has(uid) ? DB.audit : []);
     if (u.pathname === "/rest/v1/favorites") {
       if (req.method === "GET") return out(200, DB.favorites.filter((f) => f.user_id === uid));
@@ -242,6 +249,10 @@ export function mockSupabase(port, { catalog = [] } = {}) {
       if (req.method === "DELETE") { DB.favorites = DB.favorites.filter((f) => !(f.user_id === uid && f.item_type === eq("item_type") && f.item_id === eq("item_id"))); return out(204); }
     }
     if (u.pathname === "/rest/v1/user_kv") {
+      if (req.method === "GET" && u.searchParams.get("key")?.startsWith("like.")) {
+        const pre = u.searchParams.get("key").slice(5).replace(/\*$/, "");
+        return out(200, [...DB.kv.entries()].filter(([k]) => k.startsWith(uid + "|" + pre)).map(([k, value]) => ({ key: k.slice(uid.length + 1), value })));
+      }
       if (req.method === "GET") { const v = DB.kv.get(uid + "|" + eq("key")); return out(200, v === undefined ? [] : [{ value: v }]); }
       if (req.method === "POST") { DB.kv.set(uid + "|" + body.key, body.value); return out(201); }
       if (req.method === "DELETE") {

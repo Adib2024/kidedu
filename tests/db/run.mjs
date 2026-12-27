@@ -340,6 +340,22 @@ try {
     denied(`select public.device_kv_set('${devAll}', 'screen:${kidF1}', '{"limit":0}')`, null, /key_not_allowed/);
     denied(`select public.device_kv_get('${devPin}', 'screen:${kidF1}')`, null, /key_not_allowed/);
   });
+  t("devices: screen time — a device writes only its own usage key (0013)", () => {
+    const devId = psql(`select id from public.child_devices where token_hash = public.dev_hash('${devAll}')`);
+    psql(`select public.device_kv_set('${devAll}', 'screen-use:${kidF1}:${devId}', '{"2026-12-28":600}')`);
+    assert.equal(psql(`select value->>'2026-12-28' from public.user_kv where user_id = '${F}' and key = 'screen-use:${kidF1}:${devId}'`), "600");
+    denied(`select public.device_kv_set('${devAll}', 'screen-use:${kidF1}:${"1".repeat(8)}-1111-4111-8111-${"1".repeat(12)}', '{}')`, null, /key_not_allowed/);
+    denied(`select public.device_kv_set('${devPin}', 'screen-use:${kidF1}:${devId}', '{}')`, null, /key_not_allowed/);
+    denied(`select public.device_kv_get('${devAll}', 'screen-use:${kidF1}:${devId}')`, null, /key_not_allowed/);
+  });
+  t("admin_stats: counts for admins only (no personal data)", () => {
+    denied(`select public.admin_stats()`, null, /permission denied/);
+    fails(`select public.admin_stats()`, F, /admin_only/);
+    const s = json(`select public.admin_stats()`, ADM);
+    assert.ok(s.families >= 3 && s.children >= 2 && s.attempts_total >= 1);
+    assert.ok(Array.isArray(s.daily) && s.daily[0].attempts >= 1);
+    assert.ok(!JSON.stringify(s).includes("@"), "no e-mails");
+  });
   t("devices: parent lists and disconnects; other parents cannot; disconnected token refused", () => {
     const list = json(`select public.list_child_devices()`, F);
     assert.ok(list.length >= 2 && !("token_hash" in list[0]));

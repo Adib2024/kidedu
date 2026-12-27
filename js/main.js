@@ -184,6 +184,7 @@ const PARENT_NAV = [
   ["controls", "🛡️", "Kawalan", "#/kawalan"], ["zone", "💖", "Zon Ibu", "#/zon-ibu"], ["account", "⚙️", "Akaun & Tetapan", "#/tetapan"],
 ];
 const notes = () => `
+  ${store.user && (store.offline || store.pending()) ? `<div class="wrap no-print"><div class="demo-note offline-note" role="status"><span>📶 ${store.offline ? "Tiada internet — anak masih boleh bermain. " : ""}${store.pending() ? `<b>${store.pending()}</b> aktiviti akan disimpan bila sambungan kembali.` : "Kemajuan baharu akan disimpan bila sambungan kembali."}</span></div></div>` : ""}
   ${store.trial ? `<div class="wrap no-print"><div class="demo-note trial-note" role="note"><span>🧪 <b>Mod Cuba</b> — kemajuan disimpan dalam peranti ini sahaja.</span><a class="btn sm" href="#/daftar">💾 Simpan ke akaun</a></div></div>` : ""}
   ${store.mode === "demo" && !demoNoteDismissed() ? `<div class="wrap no-print"><div class="demo-note" role="note"><span>🧪 <b>Mod Demo</b> — data disimpan dalam pelayar ini sahaja.</span><button data-demo-ok aria-label="Tutup nota Mod Demo">✕</button></div></div>` : ""}`;
 
@@ -1008,11 +1009,27 @@ async function adminPage(el) {
   const groups = { games: "🎮 Games", peta: "🗺️ Peta", buku: "📚 Buku", pensel: "🖍️ Pensel", rutin: "🌞 Rutin" };
   el.innerHTML = `<div class="wrap page stack">
     <div class="pagehead"><a class="back" href="#/tetapan" aria-label="Kembali">←</a><h1>Pentadbiran Kandungan</h1></div>
+    <div class="card"><h2 style="font-size:1.15rem">📊 Penggunaan</h2><div data-stats class="small muted">Memuatkan…</div><p class="small muted" style="margin:8px 0 0">Bilangan sahaja — tiada nama, emel atau jawapan anak.</p></div>
     <div class="alert info small">Aktiviti yang dinyahterbit disembunyikan daripada semua pengguna dan tidak boleh direkod (dikuatkuasa oleh pangkalan data). Setiap perubahan direkod dalam log audit.</div>
     ${Object.entries(groups).map(([k, label]) => `<div class="card"><h2 style="font-size:1.15rem">${label}</h2><div class="stack">${rows.filter((r) => r.category === k).map((r) => `
       <label class="check"><input type="checkbox" data-pub="${esc(r.id)}" ${r.published ? "checked" : ""}><span class="grow">${esc(r.title)} <span class="small muted">${esc(r.id)}</span></span><span class="small" data-state="${esc(r.id)}">${r.published ? "Diterbitkan" : "Tersembunyi"}</span></label>`).join("")}</div></div>`).join("")}
     <div class="card"><h2 style="font-size:1.15rem">🧾 Log audit terkini</h2><div data-audit class="small muted">Memuatkan…</div></div>
   </div>`;
+  (async () => {
+    const box = el.querySelector("[data-stats]");
+    try {
+      const st = await store.adminStats();
+      const tiles = [["👨‍👩‍👧 Keluarga", st.families, `+${st.new_families_7d} minggu ini`], ["🧒 Anak", st.children, `${st.active_children_7d} aktif 7 hari`],
+        ["📱 Peranti anak", st.devices, ""], ["✅ Aktiviti", st.attempts_total, `${st.active_families_7d} keluarga aktif 7 hari`]];
+      const max = Math.max(1, ...st.daily.map((d) => d.attempts));
+      const cats = Object.entries(st.categories || {}).sort((a, b) => b[1] - a[1]);
+      box.className = "";
+      box.innerHTML = `<div class="stat-tiles">${tiles.map(([l, n, sub]) => `<div class="stat-tile"><span class="small muted">${l}</span><b>${Number(n).toLocaleString("ms-MY")}</b>${sub ? `<span class="small muted">${sub}</span>` : ""}</div>`).join("")}</div>
+        <h3 class="small" style="margin:14px 0 6px">Aktiviti sehari (14 hari)</h3>
+        ${st.daily.length ? `<div class="mini-bars" role="img" aria-label="Aktiviti sehari">${st.daily.map((d) => `<div class="mb" title="${esc(d.day)}: ${d.attempts} aktiviti, ${d.children} anak"><i style="height:${Math.max(4, Math.round((d.attempts / max) * 100))}%"></i><span>${esc(d.day.slice(8))}</span></div>`).join("")}</div>` : `<p class="small muted">Belum ada aktiviti.</p>`}
+        ${cats.length ? `<p class="small muted" style="margin-top:10px">30 hari: ${cats.map(([k, n]) => `${esc(k)} ${n}`).join(" · ")}</p>` : ""}`;
+    } catch (e) { box.textContent = "Statistik tidak dapat dimuat: " + e.message; }
+  })();
   const loadAudit = async () => {
     const box = el.querySelector("[data-audit]");
     try {
@@ -1064,11 +1081,17 @@ function restScreen(el, c) {
 
 // ---------------------------------------------------------------- boot
 window.addEventListener("hashchange", render);
+window.addEventListener("online", async () => {
+  if (!store.user || !store.offline) return;
+  try { await store.flushOutbox(); await store.load(); if (!document.body.classList.contains("focus")) render(); } catch {}
+});
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-fb]")) { e.preventDefault(); openFeedback(); }
   else if (e.target.closest("[data-print]")) { e.preventDefault(); window.print(); }
 });
 store.init().then(render);
+setInterval(() => store.syncUsage(), 120000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") store.syncUsage({ force: true }); });
 startTracker(() => ({ childId: store.user ? store.activeChild?.id : null, kidsMode: document.body.classList.contains("mode-kids") }), {
   onWarn: (_id, left) => toast(`⏳ Tinggal ${fmtMin(left)} lagi masa bermain hari ini`, 4000),
   // never interrupt a game in progress: the rest screen appears when the child next changes page

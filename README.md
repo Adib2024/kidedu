@@ -45,6 +45,11 @@ Juga: **Cuba Terus** tanpa daftar (data dalam peranti; *Simpan ke akaun* meminda
   - **Kod Keluarga** — kod 6 aksara (sah 10 minit, sekali guna); peranti kekal tersambung, semua anak boleh main.
   - **Nama keluarga + PIN** — PIN 4 nombor per anak; masuk di mana-mana peranti, hanya profil anak itu. 5 kali salah → dikunci 15 minit; cubaan berulang dari satu sumber disekat.
   - Peranti anak hanya ada Mod Anak (tiada laporan, tetapan, Zon Ibu). Ia tidak memegang sesi Supabase — hanya token rawak (pelayan simpan hash SHA-256) yang disemak oleh fungsi `device_*` setiap kali, dan hanya data anak (kemajuan, Ulang Kaji, Kedai Pipi, lukisan) boleh dibaca/ditulis. Ibu bapa boleh lihat senarai peranti & putuskan bila-bila masa.
+  - Kod Keluarga juga dipaparkan sebagai **kod QR** (pengekod sendiri `js/qr.js`, tiada library) — imbas dengan kamera peranti anak.
+- **Simpan offline** (Supabase): jika tiada internet, aktiviti yang selesai disimpan dalam peranti (`ppl_outbox:*`) dan dihantar sendiri bila sambungan kembali; app juga boleh dibuka tanpa internet dengan salinan terakhir (`ppl_snap:*`).
+- **Masa skrin semua peranti** (migrasi 0013): setiap peranti menghantar masa skrinnya sendiri (`screen-use:<anak>:<peranti>`); laporan ibu bapa menjumlahkan semuanya.
+- **Statistik admin** (`admin_stats()`, halaman /admin): bilangan keluarga, anak, peranti & aktiviti sehari — tiada nama, emel atau jawapan.
+- **Supabase tidak dijeda**: `.github/workflows/keep-alive.yml` membaca satu baris katalog setiap 3 hari (percuma, kunci awam sahaja).
 - **Bacaan soalan** mati secara lalai (butang 🔊 sentiasa ada; soalan *dengar* tetap dimainkan). Anak boleh hidupkan di halaman **Saya → Bunyi & suara**.
 
 ## Jalankan secara lokal

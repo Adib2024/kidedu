@@ -1,0 +1,34 @@
+# Supabase pauses free projects after about a week without activity. This reads one public row every
+# 3 days (the published activity catalog, with the public publishable key) so the database stays awake.
+# No secrets, no writes, no cost. Note: GitHub turns scheduled workflows off after 60 days with no
+# commits to the repository — re-enable it under Actions → Keep Supabase awake if that happens.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one row from the activity catalog
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://menmgnescedqpqomdzrq.supabase.co' }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_4xfOTWURV7S3f641KLnBUg_RYTERffO' }}
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/r.json -w '%{http_code}' \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+              "$SUPABASE_URL/rest/v1/activities?select=id&limit=1")
+            echo "HTTP $code"
+            if [ "$code" = "200" ]; then cat /tmp/r.json; echo; exit 0; fi
+            sleep 20
+          done
+          echo "::error::Supabase did not answer (paused?). Restore it in the Supabase dashboard."
+          exit 1

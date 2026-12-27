@@ -5,6 +5,7 @@
 
 import { uid } from "./util.js";
 import { starsFor, xpFor, mytDay } from "./progression.js";
+import { localUsageOf, setRemoteUsage } from "./screentime.js";
 
 const CFG = globalThis.window?.PPL_CONFIG || {};
 const CLOUD = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
@@ -201,6 +202,14 @@ const SERVER_ERR = {
 // Cloud backend (Supabase REST — no SDK needed)
 // =====================================================================
 const SB = (CFG.SUPABASE_URL || "").replace(/\/$/, "");
+/** fetch() that marks "no connection" and server outages (5xx) as retryable (err.offline). */
+async function netFetch(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); }
+  catch { throw Object.assign(new Error("Tiada sambungan internet."), { offline: true }); }
+  if (r.status >= 500) throw Object.assign(new Error(`Pelayan tidak dapat dihubungi (${r.status}).`), { offline: true });
+  return r;
+}
 const cloud = {
   _s: ls.get("ppl_sb_session"),
   _store(s) {
@@ -241,7 +250,7 @@ const cloud = {
     const token = await this._token();
     const headers = { apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
     if (prefer) headers.Prefer = prefer;
-    const r = await fetch(`${SB}/rest/v1/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const r = await netFetch(`${SB}/rest/v1/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
     if (r.status === 401 && retry && (await this._refresh())) return this._rest(path, { method, body, prefer }, false);
     if (!r.ok) {
       const j = await r.json().catch(() => ({}));
@@ -357,6 +366,7 @@ const cloud = {
     if (!rows?.length) throw new Error("Tiada kebenaran untuk mengubah aktiviti ini.");
     return rows[0];
   },
+  async stats() { return this._rest("rpc/admin_stats", { method: "POST", body: {} }); },
   async audit() { return this._rest("admin_audit?select=actor,row_id,action,old_value,new_value,created_at&order=id.desc&limit=30"); },
   async favorites() { return (await this._rest("favorites?select=item_type,item_id")).map((f) => `${f.item_type}:${f.item_id}`); },
   async setFavorite(_u, type, id, on) {
@@ -423,7 +433,7 @@ const DEV = "ppl_device";
 const DEV_KEY = /^(review|shop|gallery):[0-9a-f-]{36}$/;   // saved on the server; anything else stays on the device
 const devLocal = (key) => `ppl_devkv:${key}`;
 async function anonRpc(fn, body) {
-  const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, {
+  const r = await netFetch(`${SB}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: { apikey: CFG.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -450,7 +460,7 @@ const device = {
     const r = await this._rpc("device_load", {});
     const progress = {};
     for (const row of r.progress || []) (progress[row.child_id] ||= {})[row.activity_id] = row;
-    ls.set(DEV, { ...ls.get(DEV), label: r.device?.label, child: r.device?.child_id || null, method: r.device?.method });
+    ls.set(DEV, { ...ls.get(DEV), id: r.device?.id, label: r.device?.label, child: r.device?.child_id || null, method: r.device?.method });
     // daily screen-time limits set by the parent follow the child to this device
     await Promise.all((r.children || []).map(async (c) => {
       try { const v = await anonRpc("device_kv_get", { p_token: this._token(), p_key: `screen:${c.id}` }); if (v) applyLimit(c.id, v); } catch {}
@@ -596,7 +606,18 @@ export const store = {
     this.ready = true;
   },
   async load() {
-    const { children, progress, xp } = await be.loadAll(this.user.id);
+    let data;
+    try {
+      data = await be.loadAll(this.user.id);
+      this.offline = false;
+    } catch (e) {
+      // no connection: open with the last copy saved on this device (cloud / child device only)
+      const snap = e?.offline && be !== demo ? ls.get(snapKey()) : null;
+      if (!snap) throw e;
+      data = snap;
+      this.offline = true;
+    }
+    const { children, progress, xp } = data;
     this.children = children;
     this.progress = progress;
     this.xp = xp || {};
@@ -604,7 +625,11 @@ export const store = {
     this._favs = null;
     this._admin = undefined;
     kvCache.clear();
+    if (!this.offline) { saveSnap(this); flushOutbox(); this.syncUsage({ force: true }); }
   },
+  /** Activities finished offline, waiting to be sent (Supabase builds). */
+  pending() { return be === demo || !this.user ? 0 : outbox().length; },
+  flushOutbox: () => flushOutbox(),
   async loadCatalog() {
     try {
       const rows = await cloud.catalog();
@@ -663,6 +688,38 @@ export const store = {
   async googleEnabled() { return CLOUD && be !== device && (await cloud.providers()).google === true; },
   googleUrl() { return cloud.oauthUrl("google"); },
   deviceInfo() { return be === device ? ls.get(DEV) : null; },
+  /**
+   * Screen time from every device: each device saves its own daily seconds as kv
+   * "screen-use:<child>:<device id>"; the parent's account reads them all and adds them to its report.
+   */
+  async syncUsage({ force = false } = {}) {
+    if (!CLOUD || !this.user || this.trial || this.offline || be === demo) return;
+    if (!force && Date.now() - (this._usageAt || 0) < 110000) return;
+    this._usageAt = Date.now();
+    const mine = be === device ? ls.get(DEV)?.id : (ls.get("ppl_devid") || (ls.set("ppl_devid", crypto.randomUUID()), ls.get("ppl_devid")));
+    if (!mine) return;
+    const since = mytDay(new Date(Date.now() - 13 * 864e5));
+    try {
+      for (const c of this.children) {
+        const u = Object.fromEntries(Object.entries(localUsageOf(c.id)).filter(([d]) => d >= since));
+        const sig = JSON.stringify(u);
+        if (!Object.keys(u).length || ls.get(`ppl_use_sent_${c.id}`) === sig) continue;
+        const key = `screen-use:${c.id}:${mine}`;
+        if (be === device) await anonRpc("device_kv_set", { p_token: ls.get(DEV)?.token, p_key: key, p_value: u });
+        else await cloud.kvSet(null, key, u);
+        ls.set(`ppl_use_sent_${c.id}`, sig);
+      }
+      if (be !== cloud) return; // a child device cannot read other devices' usage
+      const rows = (await cloud._rest(`user_kv?select=key,value&key=like.screen-use:*`)) || [];
+      const sum = {};
+      for (const { key, value } of rows) {
+        const [, child, dev] = key.split(":");
+        if (dev === mine || !value || typeof value !== "object") continue;
+        for (const [d, sec] of Object.entries(value)) (sum[child] ||= {})[d] = ((sum[child] ||= {})[d] || 0) + (Number(sec) || 0);
+      }
+      for (const c of this.children) setRemoteUsage(c.id, sum[c.id] || {});
+    } catch (e) { console.warn("usage sync", e); }
+  },
   // parent side (signed-in parent, cloud)
   createLinkCode() { return cloud._rest("rpc/create_link_code", { method: "POST", body: {} }); },
   familyLogin() { return cloud._rest("rpc/get_family_login", { method: "POST", body: {} }); },
@@ -771,6 +828,7 @@ export const store = {
     this._resetLocal();
   },
   _resetLocal() {
+    if (this.user) ls.del(snapKey());
     this.user = null;
     this.children = [];
     this.progress = {};
@@ -843,6 +901,7 @@ export const store = {
       res = await be.recordAttempt(this.user.id, { childId: child.id, activityId, category, stars, score, total, answers, durationMs });
     } catch (e) {
       console.warn(e);
+      if (e?.offline && be !== demo) return this._queue(child, prev, before, { activityId, category, stars, score, total, answers, durationMs });
       toastLater(e?.code === "storage_full" || SERVER_ERR[e?.code] ? e.message : "Kemajuan tidak dapat disimpan. Semak sambungan internet dan cuba lagi.");
       return { stars: prev?.stars || 0, improved: false, newSticker: null, saveFailed: true };
     }
@@ -851,11 +910,32 @@ export const store = {
     this.xp[child.id] = res.totalXp ?? levelBefore + res.xp;
     (this._attempts[child.id] ||= null)?.unshift(res.attempt);
     const after = this.stickerCount(child.id);
+    saveSnap(this);
     this.emit();
+    if (outbox().length) flushOutbox();
     return {
       stars: res.stars, best: res.progress.stars, improved: res.stars > (prev?.stars || 0), xpGained: res.xp, totalXp: this.xp[child.id],
       newSticker: after > before ? STICKERS[after - 1] : null,
     };
+  },
+  /** No connection: keep the attempt on this device, show the expected stars now, send it later. */
+  _queue(child, prev, before, a) {
+    const est = Array.isArray(a.answers) ? (a.category === "buku" ? Math.min(3, a.score) : starsFor(a.score, a.total)) : a.category === "rutin" ? 1 : a.stars;
+    const list = outbox();
+    if (list.length >= 300) list.shift();
+    list.push({ ...a, childId: child.id, at: new Date().toISOString() });
+    setOutbox(list);
+    const row = { ...(prev || { child_id: child.id, activity_id: a.activityId, category: a.category, best_score: 0, total: a.total, plays: 0 }) };
+    row.stars = Math.max(prev?.stars || 0, est);
+    row.plays = (row.plays || 0) + 1;
+    if (Array.isArray(a.answers)) row.best_score = Math.max(row.best_score || 0, a.score);
+    row.updated_at = new Date().toISOString();
+    (this.progress[child.id] ||= {})[a.activityId] = row;
+    saveSnap(this);
+    const after = this.stickerCount(child.id);
+    this.emit();
+    toastLater("📶 Tiada internet — keputusan disimpan dalam peranti ini dan akan dihantar bila sambungan kembali.");
+    return { stars: est, best: row.stars, improved: est > (prev?.stars || 0), xpGained: 0, totalXp: this.xpOf(child.id), queued: true, newSticker: after > before ? STICKERS[after - 1] : null };
   },
   /** Recent attempts for a child (newest first), cached per session. */
   async attempts(childId = this.activeChild?.id, { refresh = false } = {}) {
@@ -893,6 +973,7 @@ export const store = {
     this.catalog?.set(id, { ...(this.catalog.get(id) || {}), ...row });
     return row;
   },
+  adminStats: () => cloud.stats(),
   adminAudit: () => cloud.audit(),
 
   // ----- key/value (planner, journals, drawings, mom games) -----
@@ -935,6 +1016,49 @@ export const store = {
     return Promise.resolve();
   },
 };
+
+// ----- offline: last-known data + attempts waiting to be sent (per account / child device) -----
+const ownerKey = () => (be === device ? "device" : store.user?.id || "none");
+const snapKey = () => `ppl_snap:${ownerKey()}`;
+const outKey = () => `ppl_outbox:${ownerKey()}`;
+const outbox = () => ls.get(outKey()) || [];
+const setOutbox = (list) => (list.length ? ls.set(outKey(), list) : ls.del(outKey()));
+function saveSnap(s) {
+  if (be === demo || !s.user) return;
+  try { ls.set(snapKey(), { children: s.children, progress: s.progress, xp: s.xp, at: Date.now() }); } catch {}
+}
+let flushing = null;
+function flushOutbox() {
+  if (flushing || be === demo || !store.user || !outbox().length) return flushing;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+  flushing = (async () => {
+    let sent = 0;
+    try {
+      for (let list = outbox(); list.length; list = outbox()) {
+        const a = list[0];
+        try {
+          const r = await be.recordAttempt(store.user.id, a);
+          (store.progress[a.childId] ||= {})[a.activityId] = r.progress;
+          if (r.totalXp != null) store.xp[a.childId] = r.totalXp;
+          setOutbox(outbox().slice(1));
+          sent++;
+        } catch (e) {
+          if (e?.offline || e?.code === "rate_limited") break;              // try again later
+          if (e?.code === "too_fast") { await new Promise((r) => setTimeout(r, 5500)); continue; }
+          console.warn("queued attempt refused", e); setOutbox(outbox().slice(1)); // invalid: drop it
+        }
+      }
+    } finally {
+      flushing = null;
+      if (sent) { saveSnap(store); store._attempts = {}; store.emit(); toastLater(`✅ ${sent} aktiviti yang dibuat tanpa internet sudah disimpan.`); }
+    }
+  })();
+  return flushing;
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("online", () => flushOutbox());
+  setInterval(() => { if (outbox().length) flushOutbox(); }, 60000);
+}
 
 function toastLater(msg) {
   import("./util.js").then(({ toast }) => toast(msg));

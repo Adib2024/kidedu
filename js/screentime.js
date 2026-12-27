@@ -1,5 +1,6 @@
 // Optional daily screen-time limit, set by a parent per child. OFF by default.
-// Usage is measured on THIS device only: seconds of foreground time in Kids Mode, per child per day.
+// Usage: seconds of foreground time in Kids Mode, per child per day, counted on each device; with an
+// account, every device reports its own usage and the parent's report adds them together (store.syncUsage).
 // It is a gentle reminder for families, not a lock: a parent can always extend it after the adult question.
 import { todayKey } from "./util.js";
 
@@ -25,10 +26,19 @@ export function extendToday(childId, minutes = 15, day = todayKey()) {
 }
 
 /** Seconds used per day: { "2026-12-26": 930, … } (last 35 days kept). */
-export function usageOf(childId) { return read(useKey(childId), {}); }
+export function usageOf(childId) {
+  const u = { ...localUsageOf(childId) };
+  for (const [d, sec] of Object.entries(read(remoteKey(childId), {}))) u[d] = (u[d] || 0) + sec;
+  return u;
+}
+/** Seconds counted on THIS device only (what it reports to the family account). */
+export function localUsageOf(childId) { return read(useKey(childId), {}); }
+/** Usage reported by the family's other devices (summed per day), merged into usageOf(). */
+export function setRemoteUsage(childId, perDay) { write(remoteKey(childId), perDay || {}); }
+const remoteKey = (id) => `ppl_use_remote_${id}`;
 export function usedToday(childId, day = todayKey()) { return usageOf(childId)[day] || 0; }
 export function addUsage(childId, seconds, day = todayKey()) {
-  const u = usageOf(childId);
+  const u = localUsageOf(childId);
   u[day] = (u[day] || 0) + seconds;
   const keep = Object.keys(u).sort().slice(-35);
   write(useKey(childId), Object.fromEntries(keep.map((k) => [k, u[k]])));

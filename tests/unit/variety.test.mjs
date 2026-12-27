@@ -15,7 +15,7 @@ test("every chapter offers enough distinct questions that replaying it is not th
     counts.push([seen.size, `${s.id} T${y} ${t.id}`]);
   }
   counts.sort((a, b) => a[0] - b[0]);
-  assert.ok(counts[0][0] >= 18, `weakest chapter: ${counts[0][1]} (${counts[0][0]})`);
+  assert.ok(counts[0][0] >= 22, `weakest chapter: ${counts[0][1]} (${counts[0][0]})`);
   const under40 = counts.filter((c) => c[0] < 40).length;
   assert.ok(under40 <= 30, `${under40} chapters under 40 distinct questions`);
 });

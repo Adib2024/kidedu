@@ -10,6 +10,7 @@ import { dailySeries, periodSummary, categoryProgress, strengths, gameCompletion
 import { activityLabel, familyLabel, CATEGORY_LABEL } from "../labels.js";
 import { earnedBadges } from "../badges.js";
 import { gateEnabled, setGateEnabled, closeGate } from "../gate.js";
+import { qrSvg } from "../qr.js";
 import { LIMIT_CHOICES, limitOf, setLimit, usageOf, usedToday, remaining, fmtMin } from "../screentime.js";
 import { installCard, bindInstall } from "../install.js";
 
@@ -98,7 +99,7 @@ export async function parentHome(el, _p, query) {
         ${sum.count ? barChart(series, { key: "count", unit: "aktiviti" }) : `<p class="pmuted">Tiada aktiviti dalam ${range} hari lepas.</p>`}
       </section>
       <section class="pcard">
-        <div class="pcard-h"><h3>Masa skrin (peranti ini)</h3></div>
+        <div class="pcard-h"><h3>Masa skrin${store.mode === "cloud" && !store.trial ? " (semua peranti)" : " (peranti ini)"}</h3></div>
         <p class="big-n">${fmtMin(usedToday(c.id) )}<small> hari ini</small></p>
         <p class="pmuted small">${deviceMin} min dalam ${range} hari · ${lim == null ? "Tiada had harian" : `Baki hari ini: ${fmtMin(lim)}`}</p>
         <a class="btn sm ghost" href="#/kawalan">Tetapkan had →</a>
@@ -241,7 +242,9 @@ function bindDevices(el) {
     try {
       const { code, expires_at } = await store.createLinkCode();
       const end = new Date(expires_at).getTime();
+      const link = `${location.origin}${location.pathname}#/masuk-anak?kod=${code}`;
       codeBox.innerHTML = `<div class="link-code" role="status"><b class="code" aria-label="Kod ${code.split("").join(" ")}">${fmtCode(code)}</b><span class="pmuted small" data-left></span></div>
+        <div class="qr-box">${qrSvg(link, { px: 168, label: "Kod QR untuk menyambung peranti anak" })}<p class="pmuted small">Atau imbas kod QR ini dengan kamera telefon/tablet anak.</p></div>
         <button class="btn sm ghost" data-code>🔄 Kod baharu</button>`;
       const left = codeBox.querySelector("[data-left]");
       clearInterval(codeTimer);
