@@ -9,52 +9,52 @@ Read every line EXACTLY as written: do not add, drop or change words, and do not
 After each line, stay silent for 2 seconds before the next line.
 
 ===== 2. SKRIP (tampal dalam kotak teks utama) =====
-nails
+turtle
 
-brain
+sheep
 
-happy
+blue
+
+fifteen
+
+two
+
+four
+
+banana
+
+corn
+
+pizza
+
+bread
+
+giraffe
+
+five
+
+cake
+
+purple
+
+rabbit
+
+water
+
+set square
 
 chair
 
 teacher
 
-house
+happy
 
-sponge
+mouth
 
-ruler
+bone
 
-arm
+bell
 
-ear
+eye
 
-tooth
-
-pan
-
-door
-
-hand
-
-pencil
-
-pen
-
-paint
-
-computer
-
-clock
-
-scissors
-
-crayon
-
-leg
-
-broom
-
-bag
-
-lungs
+nose

@@ -1,5 +1,5 @@
-ILMORA · Kumpulan 12-dengar-en · Soalan dengar · 25 baris · suara Leda
-Simpan audio sebagai: 12-dengar-en.wav
+ILMORA · Kumpulan 17-dengar-en · Soalan dengar · 25 baris · suara Leda
+Simpan audio sebagai: 17-dengar-en.wav
 
 ===== 1. ARAHAN GAYA (tampal dalam kotak "Style instructions") =====
 Read in clear, friendly English with a neutral international accent (easy for Malaysian children to follow).
@@ -9,52 +9,52 @@ Read every line EXACTLY as written: do not add, drop or change words, and do not
 After each line, stay silent for 2 seconds before the next line.
 
 ===== 2. SKRIP (tampal dalam kotak teks utama) =====
-corn
+dustbin
 
-sixteen
+clock
 
-watermelon
+pencil
 
-banana
+leg
 
-purple
+paint
 
-seventeen
+tongue
 
-rabbit
+bed
 
-elephant
+pan
 
-turtle
+hand
 
-one
+foot
 
-fish
+computer
 
-grapes
+ruler
 
-red
+television
 
-green
+brain
 
-yellow
+Ali has two red balls.
 
-seven
+There are five birds in the tree.
 
-two
+My brother has a green kite.
 
-apple
+The shop opens on Monday.
 
-fourteen
+The cat is under the table.
 
-thirteen
+I drink a glass of milk every morning.
 
-cake
+We eat dinner at seven.
 
-eighteen
+The cat jumps onto the wall.
 
-ten
+She is reading a book in the library.
 
-cheese
+We play football every Sunday.
 
-white
+Please close the window.

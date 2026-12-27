@@ -9,52 +9,52 @@ Read every line EXACTLY as written: do not add, drop or change words, and do not
 After each line, stay silent for 2 seconds before the next line.
 
 ===== 2. SKRIP (tampal dalam kotak teks utama) =====
-milk
+thirteen
+
+fourteen
 
 zero
 
-strawberry
+seven
 
-cat
+watermelon
 
-brown
+sixteen
 
-frog
-
-lion
-
-sheep
-
-pig
-
-duck
-
-monkey
-
-six
-
-bread
-
-egg
-
-eight
-
-blue
-
-nineteen
-
-four
-
-three
-
-dog
+twelve
 
 mango
 
-pizza
+ten
+
+three
+
+cat
+
+rice
+
+black
+
+brown
+
+grapes
+
+cookie
+
+lion
+
+duck
 
 tiger
 
 eleven
 
-potato
+nineteen
+
+red
+
+cow
+
+six
+
+carrot

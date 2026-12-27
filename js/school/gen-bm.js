@@ -173,6 +173,18 @@ const PERBANDINGAN = [["Gajah ___ besar daripada kucing.", "lebih", ["paling", "
 // Pemahaman: [petikan, [[soalan, jawapan, [salah…]] …]]
 // [tahap, petikan, soalan] — 0: Tahun 1–2 (sangat pendek), 1: Tahun 3, 2: Tahun 4–5, 3: Tahun 5–6
 const PETIKAN = [
+  [0, "Ali memelihara seekor arnab. Arnab itu berbulu putih. Ali memberinya makan lobak merah setiap hari.",
+    [["Apakah haiwan peliharaan Ali?", "arnab", ["kucing", "ikan", "burung"]], ["Apakah warna bulu arnab itu?", "putih", ["hitam", "coklat", "kelabu"]], ["Apakah makanan arnab itu?", "lobak merah", ["nasi", "ikan", "roti"]]]],
+  [0, "Pada hari Sabtu, keluarga Siti pergi ke pantai. Mereka membina istana pasir. Adik Siti mengutip kulit siput.",
+    [["Bilakah keluarga Siti pergi ke pantai?", "hari Sabtu", ["hari Isnin", "hari Rabu", "hari Jumaat"]], ["Apakah yang mereka bina?", "istana pasir", ["rumah kayu", "layang-layang", "kapal terbang"]], ["Siapakah yang mengutip kulit siput?", "Adik Siti", ["Ayah Siti", "Ibu Siti", "Siti"]]]],
+  [0, "Datuk menanam pokok rambutan di kebun. Buah rambutan itu berwarna merah. Datuk memberi buah itu kepada jiran.",
+    [["Apakah pokok yang ditanam oleh Datuk?", "pokok rambutan", ["pokok mangga", "pokok kelapa", "pokok durian"]], ["Apakah warna buah itu?", "merah", ["hijau", "kuning", "ungu"]], ["Kepada siapakah Datuk memberi buah itu?", "jiran", ["guru", "doktor", "posmen"]]]],
+  [0, "Kelas Puan Aminah sangat bersih. Murid-murid menyapu lantai setiap pagi. Mereka juga menyusun buku dengan kemas.",
+    [["Kelas siapakah yang bersih?", "Puan Aminah", ["Encik Ali", "Puan Siti", "Cikgu Rahman"]], ["Bilakah murid menyapu lantai?", "setiap pagi", ["setiap petang", "hari Ahad", "waktu rehat sahaja"]], ["Bagaimanakah mereka menyusun buku?", "dengan kemas", ["dengan cepat", "di atas lantai", "di dalam beg"]]]],
+  [0, "Hujan turun dengan lebat. Amin memakai baju hujan berwarna kuning. Dia berjalan ke sekolah bersama abangnya.",
+    [["Bagaimanakah keadaan cuaca?", "hujan lebat", ["panas terik", "berangin", "redup"]], ["Apakah warna baju hujan Amin?", "kuning", ["biru", "merah", "hijau"]], ["Dengan siapakah Amin berjalan ke sekolah?", "abangnya", ["ibunya", "kawannya", "gurunya"]]]],
+  [0, "Mei Ling suka membaca buku cerita. Dia meminjam buku dari perpustakaan. Buku kegemarannya tentang seekor gajah.",
+    [["Apakah yang Mei Ling suka buat?", "membaca buku cerita", ["menari", "memasak", "bermain bola"]], ["Dari manakah dia meminjam buku?", "perpustakaan", ["kedai", "kantin", "pejabat"]], ["Buku kegemarannya tentang apa?", "seekor gajah", ["seekor kucing", "sebuah kapal", "sebuah istana"]]]],
   [0, "Abang Amir suka berbasikal. Basikalnya berwarna biru. Setiap petang, dia berbasikal di taman bersama kawan-kawannya.",
     [["Apakah hobi Abang Amir?", "berbasikal", ["berenang", "melukis", "memasak"]], ["Apakah warna basikalnya?", "biru", ["merah", "hijau", "hitam"]], ["Bilakah dia berbasikal?", "setiap petang", ["setiap pagi", "malam", "hari Isnin sahaja"]]]],
   [0, "Puan Salmah menanam pokok bunga di halaman rumah. Dia menyiram pokok itu setiap pagi. Bunga itu berwarna merah dan wangi.",
@@ -325,7 +337,13 @@ const DENGAR_AYAT = [["Adik tidur di atas katil.", ["Adik duduk di atas katil.",
   ["Tolong tutup pintu itu.", ["Tolong buka pintu itu.", "Tolong tutup tingkap itu.", "Tolong cat pintu itu."]],
   ["Datuk menanam pokok rambutan.", ["Datuk menanam pokok durian.", "Datuk memetik buah rambutan.", "Nenek menanam pokok rambutan."]],
   ["Kami ke perpustakaan pada hari Rabu.", ["Kami ke perpustakaan pada hari Selasa.", "Kami ke kantin pada hari Rabu.", "Mereka ke perpustakaan pada hari Rabu."]],
-  ["Abang mencuci kereta ayah.", ["Abang memandu kereta ayah.", "Abang mencuci kereta ibu.", "Adik mencuci kereta ayah."]]];
+  ["Abang mencuci kereta ayah.", ["Abang memandu kereta ayah.", "Abang mencuci kereta ibu.", "Adik mencuci kereta ayah."]],
+  ["Kakak menyikat rambut adik.", ["Kakak menyikat rambut ibu.", "Kakak memotong rambut adik.", "Abang menyikat rambut adik."]],
+  ["Ikan itu berenang di dalam kolam.", ["Ikan itu berenang di dalam sungai.", "Itik itu berenang di dalam kolam.", "Ikan itu tidur di dalam kolam."]],
+  ["Ibu membeli lima biji telur.", ["Ibu membeli enam biji telur.", "Ibu membeli lima biji tembikai.", "Ayah membeli lima biji telur."]],
+  ["Cikgu menulis di papan putih.", ["Cikgu melukis di papan putih.", "Cikgu menulis di buku latihan.", "Murid menulis di papan putih."]],
+  ["Hari ini cuaca sangat panas.", ["Hari ini cuaca sangat sejuk.", "Semalam cuaca sangat panas.", "Hari ini cuaca agak panas."]],
+  ["Nenek menjahit baju baharu.", ["Nenek membeli baju baharu.", "Nenek menjahit baju lama.", "Ibu menjahit baju baharu."]]];
 const dengarAyat = () => { const [a, ds] = pick(DENGAR_AYAT); return mcq("🎧 Dengar. Ayat manakah yang kamu dengar?", a, ds, { listen: a, alt: `Cari ayat yang sama: <b>${a}</b>`, explain: `Ayat yang dibacakan: "${a}" — dengar setiap perkataan dengan teliti.` }); };
 
 const ayatPasif = blend(

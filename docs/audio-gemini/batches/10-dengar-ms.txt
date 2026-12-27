@@ -9,52 +9,52 @@ Baca setiap baris TEPAT seperti ditulis: jangan tambah, buang atau tukar perkata
 Selepas setiap baris, berhenti senyap selama 2 saat sebelum baris seterusnya.
 
 ===== 2. SKRIP (tampal dalam kotak teks utama) =====
-pisang
-
-tembikai
-
-itik
-
-jagung
-
-lembu
-
-bintang
-
-rama-rama
-
-kerusi
-
-gajah
-
 anggur
 
-telur
+bas
 
 matahari
 
-kura-kura
+telur
 
-kapal terbang
+pisang
 
-epal
+katak
 
-kereta
+ikan
 
-buku
-
-basikal
-
-monyet
-
-ular
-
-bulan
-
-pokok
+kerusi
 
 susu
 
-bunga
+roti
+
+kereta
 
 rumah
+
+lembu
+
+payung
+
+buku
+
+bola
+
+itik
+
+bintang
+
+kambing
+
+burung
+
+bulan
+
+kasut
+
+tembikai
+
+ular
+
+gajah

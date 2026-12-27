@@ -299,12 +299,21 @@ const ratio = blend(
   [2, () => { const g = rnd(2, 6), a = rnd(1, 5), b = rnd(1, 5); if (gcd(a, b) !== 1) return mcq("Nisbah 4 : 6 dalam bentuk termudah ialah…", "2 : 3", ["4 : 6", "1 : 2", "3 : 2"]); return mcq(`Nisbah ${a * g} : ${b * g} dalam bentuk termudah ialah…`, `${a} : ${b}`, [`${b} : ${a}`, `${a * g} : ${b}`, `${a + 1} : ${b}`], { explain: `Bahagi kedua-dua nombor dengan ${g}: ${a * g} ÷ ${g} = ${a}, ${b * g} ÷ ${g} = ${b}.` }); }],
   [2, () => { const a = rnd(1, 4), b = rnd(1, 4), k = rnd(2, 8), tot = (a + b) * k; return input(`${tot} biji guli dikongsi oleh Ali dan Abu dalam nisbah ${a} : ${b}. Berapa biji guli Ali?`, a * k, { explain: `${tot} ÷ ${a + b} × ${a}`, ...say(`Jumlah bahagian: ${a} + ${b} = ${a + b}.`, `Satu bahagian: ${tot} ÷ ${a + b} = ${k}.`, `Ali dapat ${a} bahagian: ${a} × ${k} = ${a * k}.`) }); }],
 );
-const coordinates = () => {
-  const x = rnd(1, 5), y = rnd(1, 5);
-  const g = Array.from({ length: 6 }, (_, i) => `<line x1="${20 + i * 30}" y1="10" x2="${20 + i * 30}" y2="160" stroke="#cfd6e0"/><line x1="20" y1="${160 - i * 30}" x2="170" y2="${160 - i * 30}" stroke="#cfd6e0"/><text x="${20 + i * 30}" y="176" font-size="12" text-anchor="middle">${i}</text><text x="8" y="${164 - i * 30}" font-size="12">${i}</text>`).join("");
-  const svg = `<svg viewBox="0 0 180 182" width="200" class="qsvg" role="img" aria-label="Satah Cartes">${g}<circle cx="${20 + x * 30}" cy="${160 - y * 30}" r="8" fill="#d1137a"/><text x="${28 + x * 30}" y="${152 - y * 30}" font-weight="800" font-size="14">P</text></svg>`;
-  return mcq("Apakah koordinat titik P?", `(${x}, ${y})`, [`(${y}, ${x})`, `(${x + 1}, ${y})`, `(${x}, ${y + 1})`, `(${x - 1}, ${y - 1})`].filter((s) => s !== `(${x}, ${y})`), { visual: svg, explain: "Baca paksi-x dahulu, kemudian paksi-y." });
+const grid = (pts) => {
+  const g = Array.from({ length: 6 }, (_, i) => `<line x1="${20 + i * 30}" y1="10" x2="${20 + i * 30}" y2="160" stroke="#cfd6e0"/><line x1="20" y1="${160 - i * 30}" x2="170" y2="${160 - i * 30}" stroke="#cfd6e0"/><text x="${20 + i * 30}" y="176" font-size="11" text-anchor="middle">${i}</text><text x="8" y="${164 - i * 30}" font-size="11">${i}</text>`).join("");
+  const dots = pts.map(([n, x, y], k) => `<circle cx="${20 + x * 30}" cy="${160 - y * 30}" r="7" fill="${["#d1137a", "#2563eb", "#059669", "#d97706"][k % 4]}"/><text x="${27 + x * 30}" y="${153 - y * 30}" font-weight="800" font-size="13">${n}</text>`).join("");
+  return `<svg viewBox="0 0 180 182" width="200" class="qsvg" role="img" aria-label="Satah Cartes">${g}${dots}</svg>`;
 };
+const distinctPts = (n) => { const out = []; while (out.length < n) { const p = [rnd(0, 5), rnd(0, 5)]; if (!out.some((q) => q[0] === p[0] && q[1] === p[1])) out.push(p); } return out; };
+const coordinates = blend(
+  [3, () => { const x = rnd(0, 5), y = rnd(0, 5);
+    return mcq("Apakah koordinat titik P?", `(${x}, ${y})`, [`(${y}, ${x})`, `(${x + 1}, ${y})`, `(${x}, ${y + 1})`, `(${Math.max(0, x - 1)}, ${Math.max(0, y - 1)})`].filter((s) => s !== `(${x}, ${y})`), { visual: grid([["P", x, y]]), explain: "Baca paksi-x (melintang) dahulu, kemudian paksi-y (menegak)." }); }],
+  [2, () => { const ps = distinctPts(4).map((p, k) => ["ABCD"[k], ...p]); const [n, x, y] = pick(ps);
+    return mcq(`Titik manakah berada pada koordinat (${x}, ${y})?`, n, ["A", "B", "C", "D"], { n: 4, visual: grid(ps), explain: `Gerak ${x} unit ke kanan, kemudian ${y} unit ke atas: titik ${n}.` }); }],
+  [2, () => { const y = rnd(0, 5), a = rnd(0, 2), b = rnd(3, 5), vert = Math.random() < 0.5;
+    const ps = vert ? [["A", y, a], ["B", y, b]] : [["A", a, y], ["B", b, y]];
+    return input("Berapakah jarak dari titik A ke titik B? (unit)", b - a, { visual: grid(ps), explain: `Kedua-dua titik pada garisan yang sama: ${b} − ${a} = ${b - a} unit.` }); }],
+);
 const interest = blend(
   [2, () => { const kos = rnd(10, 60), untung = rnd(2, 20); return pick([() => mcq(`Kos sebiji bola RM${kos}. Dijual RM${kos + untung}. Berapakah untungnya?`, `RM${untung}`, [`RM${kos + untung}`, `RM${kos}`, `RM${untung + 2}`], { explain: `Untung = harga jual − kos = RM${kos + untung} − RM${kos} = RM${untung}.` }), () => mcq(`Kos sebuah beg RM${kos + untung}. Dijual RM${kos}. Untung atau rugi berapa?`, `Rugi RM${untung}`, [`Untung RM${untung}`, `Rugi RM${kos}`, `Untung RM${kos}`], { explain: `Dijual lebih murah daripada kos → rugi: RM${kos + untung} − RM${kos} = RM${untung}.` })])(); }],
   [2, () => { const P = pick([100, 200, 500, 1000]), r = pick([2, 3, 4, 5]), t = rnd(1, 3); return input(`Simpanan RM${P}, kadar faedah mudah ${r}% setahun. Berapakah faedah selepas ${t} tahun? (RM)`, (P * r * t) / 100, { explain: `Faedah = ${P} × ${r}/100 × ${t}`, ...say(`Faedah setahun = ${r}% daripada RM${P} = RM${(P * r) / 100}.`, `Untuk ${t} tahun: RM${(P * r) / 100} × ${t} = RM${(P * r * t) / 100}.`) }); }],

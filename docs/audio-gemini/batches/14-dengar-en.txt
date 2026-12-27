@@ -9,52 +9,52 @@ Read every line EXACTLY as written: do not add, drop or change words, and do not
 After each line, stay silent for 2 seconds before the next line.
 
 ===== 2. SKRIP (tampal dalam kotak teks utama) =====
-rice
+bird
 
-cookie
+eight
 
-five
+fish
 
-giraffe
+one
+
+yellow
 
 orange
 
+seventeen
+
+eighteen
+
+monkey
+
+strawberry
+
+milk
+
 chicken
+
+pig
 
 nine
 
-twelve
-
-cow
+elephant
 
 bear
 
+frog
+
 twenty
 
-carrot
+dog
 
-bird
+cheese
 
-black
+egg
 
-fifteen
+potato
 
-book
+white
 
-water
+green
 
-friend
-
-school
-
-mouth
-
-foot
-
-window
-
-bone
-
-eye
-
-dustbin
+apple

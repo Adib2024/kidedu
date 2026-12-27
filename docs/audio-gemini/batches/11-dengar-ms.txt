@@ -1,4 +1,4 @@
-ILMORA · Kumpulan 11-dengar-ms · Soalan dengar · 23 baris · suara Leda
+ILMORA · Kumpulan 11-dengar-ms · Soalan dengar · 25 baris · suara Leda
 Simpan audio sebagai: 11-dengar-ms.wav
 
 ===== 1. ARAHAN GAYA (tampal dalam kotak "Style instructions") =====
@@ -9,48 +9,52 @@ Baca setiap baris TEPAT seperti ditulis: jangan tambah, buang atau tukar perkata
 Selepas setiap baris, berhenti senyap selama 2 saat sebelum baris seterusnya.
 
 ===== 2. SKRIP (tampal dalam kotak teks utama) =====
-kambing
-
 pensel
+
+kucing
+
+sekolah
+
+ayam
+
+meja
+
+tingkap
 
 jalan
 
 sayur
 
-tingkap
-
-meja
-
 hujan
-
-sekolah
-
-telinga
 
 guru
 
-ayam
-
-Ibu memasak nasi goreng.
-
-Bas sekolah tiba pukul tujuh.
-
-Abang mencuci kereta ayah.
-
-Ada tiga ekor burung di dahan.
-
-Adik tidur di atas katil.
+telinga
 
 Kami ke perpustakaan pada hari Rabu.
 
-Datuk menanam pokok rambutan.
+Ada tiga ekor burung di dahan.
 
 Tolong tutup pintu itu.
 
-Ayah membaca surat khabar.
+Hari ini cuaca sangat panas.
+
+Ikan itu berenang di dalam kolam.
+
+Abang mencuci kereta ayah.
+
+Nenek menjahit baju baharu.
 
 Kami bermain bola di padang.
 
+Cikgu menulis di papan putih.
+
 Kucing itu berwarna hitam.
 
-Siti memakai baju merah.
+Bas sekolah tiba pukul tujuh.
+
+Ibu memasak nasi goreng.
+
+Ayah membaca surat khabar.
+
+Ibu membeli lima biji telur.
