@@ -78,7 +78,7 @@ export function landing(el) {
       <section class="lp2-ages">
         <div class="lp2-head"><span class="kick">Membesar bersama anak</span><h2>Satu app, tiga peringkat</h2></div>
         <div class="lp2-age-grid">
-          <article style="--a:#ff8a1f"><span class="badge">3–6 tahun</span><h3>🧸 Prasekolah</h3><ul><li>Kira, bentuk, huruf & bunyi</li><li>${S.books} buku cerita bersuara</li><li>Surih huruf & mewarna digital</li><li>Games ingatan, labirin & muzik</li></ul></article>
+          <article style="--a:#c2410c"><span class="badge">3–6 tahun</span><h3>🧸 Prasekolah</h3><ul><li>Kira, bentuk, huruf & bunyi</li><li>${S.books} buku cerita bersuara</li><li>Surih huruf & mewarna digital</li><li>Games ingatan, labirin & muzik</li></ul></article>
           <article style="--a:#d1137a"><span class="badge">Tahun 1–3</span><h3>🎒 Sekolah Rendah Tahap 1</h3><ul><li>Bab Matematik, BM, English & Sains</li><li>Soalan dengar & bergambar</li><li>Cabaran masa & lawan bos</li><li>Balon Pantas untuk sifir</li></ul></article>
           <article style="--a:#6d3fd9"><span class="badge">Tahun 4–6</span><h3>🏫 Sekolah Rendah Tahap 2</h3><ul><li>Pecahan, peratus, perpuluhan, statistik</li><li>Pemahaman petikan, peribahasa</li><li>Langkah demi langkah Matematik</li><li>Sudoku & teka-teki logik</li></ul></article>
         </div>
@@ -133,7 +133,7 @@ export function landing(el) {
       <section>
         <div class="lp2-head"><span class="kick">Bandingkan</span><h2>Kenapa pilih Ilmora?</h2></div>
         <div class="lp2-compare" role="table" aria-label="Perbandingan">
-          <div class="r h" role="row"><span role="columnheader"></span><span role="columnheader">App games biasa</span><span role="columnheader" class="us">🐼 Ilmora</span></div>
+          <div class="r h" role="row"><span role="columnheader"><span class="sr-only">Perkara</span></span><span role="columnheader">App games biasa</span><span role="columnheader" class="us">🐼 Ilmora</span></div>
           ${[
             ["Umur", "Biasanya 3–7 tahun", "Prasekolah hingga Tahun 6"],
             ["Ikut sukatan sekolah", "Jarang", `${S.chapters} bab KSSR, 4 subjek`],

@@ -262,14 +262,14 @@ store.on(() => {
 
 // ---------------------------------------------------------------- auth pages
 function authFrame(inner) {
-  return `<div class="wrap page" style="max-width:480px">
+  return `<main class="wrap page" style="max-width:480px">
     <p style="margin-top:8px"><a href="#/" style="text-decoration:none;font-weight:800">← Laman utama</a></p>
     <div class="center" style="margin:10px 0 16px"><div style="display:grid;place-items:center">${mascot("happy", 96, "bob")}</div>
-      <div class="logo-type" style="font-size:2.4rem;margin:0"><span class="a">Ilm</span><span class="b">ora</span></div></div>
+      <h1 class="logo-type" style="font-size:2.4rem;margin:0" aria-label="Ilmora"><span class="a">Ilm</span><span class="b">ora</span></h1></div>
     <div class="card pad-lg">${inner}</div>
     ${store.mode === "demo" ? `<p class="small muted center" style="margin-top:12px">🧪 Mod Demo — akaun disimpan dalam pelayar ini sahaja.</p>` : ""}
     ${store.trial ? `<p class="alert info small" style="margin-top:12px">💾 Kemajuan dari <b>Mod Cuba</b> (profil anak, bintang, Kedai Pipi, ulang kaji) akan dipindahkan ke akaun anda.</p>` : ""}
-  </div>`;
+  </main>`;
 }
 const installHidden = () => { try { return !!localStorage.getItem("ppl_install_x"); } catch { return false; } };
 /** Offer to move a device trial into the account that just signed in (hub + Profil Anak). */
@@ -963,21 +963,21 @@ function settingsPage(el) {
       <button class="btn sm ghost" data-lock>🔐 Kunci zon ibu bapa sekarang</button>
     </div>
     <div class="card">
-      <h3>Akaun</h3>
+      <h2 class="h3">Akaun</h2>
       <p><b>${esc(store.user.name)}</b><br><span class="muted">${esc(store.user.email)}</span></p>
       <p class="small muted">Mod: ${store.trial ? `🧪 Cuba — data dalam peranti ini sahaja. <a href="#/daftar">Simpan ke akaun</a>` : store.mode === "cloud" ? "☁️ Awan (Supabase) — data disegerakkan" : "🧪 Demo — data dalam pelayar ini sahaja"}</p>
       <div class="row"><a class="btn sm ghost" href="#/anak">👨‍👩‍👧 Urus profil anak</a><a class="btn sm grape" href="#/admin" data-admin hidden>🛠️ Pentadbiran kandungan</a><button class="btn sm" data-out>Log keluar</button></div>
     </div>
     <div class="card">
-      <h3>Pasang sebagai App 📱</h3>
+      <h2 class="h3">Pasang sebagai App 📱</h2>
       ${installMode() === "installed" ? `<p class="small">✅ Ilmora sudah dipasang di peranti ini.</p>` : installCard()}
     </div>
     <div class="card" data-fbcard hidden>
-      <h3>💬 Maklum balas pilot</h3>
+      <h2 class="h3">💬 Maklum balas pilot</h2>
       <div class="row"><button class="btn sm lime" data-fb>Hantar maklum balas</button><a class="btn sm ghost" href="#/maklum-balas" data-fbadmin hidden>📋 Lihat semua maklum balas</a></div>
     </div>
     <div class="card danger">
-      <h3>🗑️ Padam akaun</h3>
+      <h2 class="h3">🗑️ Padam akaun</h2>
       <p class="small">Padam akaun ini bersama <b>semua</b> data: profil anak, bintang, kemajuan, planner & jurnal. Tindakan ini <b>tidak boleh dibatalkan</b>.</p>
       <button class="btn sm ghost danger-btn" data-delacct>Padam akaun saya…</button>
     </div>

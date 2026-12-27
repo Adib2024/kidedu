@@ -74,7 +74,7 @@ export function mePage(el) {
         <p class="k-eyebrow">😊 Profil saya</p>
         <h1>${esc(c.name)}</h1>
         <p class="k-sub">🏅 Tahap ${L.level} · ${esc(levelTitle(L.level))}</p>
-        <div class="progress xp" aria-label="XP ke tahap seterusnya"><i style="width:${L.pct}%"></i></div>
+        <div class="progress xp" role="progressbar" aria-label="XP ke tahap seterusnya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(L.pct)}"><i style="width:${L.pct}%"></i></div>
         <p class="small k-sub">${store.xpOf(c.id)} / ${L.next} XP</p>
       </div>
     </section>

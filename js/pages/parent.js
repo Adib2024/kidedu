@@ -162,7 +162,7 @@ export function controlsPage(el) {
       <div class="phead"><div><h1>Kawalan ibu bapa</h1><p class="pmuted">Had masa skrin turut dihantar ke peranti anak yang disambung. Tetapan lain disimpan dalam peranti ini.</p></div></div>
 
       <section class="pcard">
-        <div class="pcard-h"><h3>⏱️ Had masa skrin harian</h3><span class="pill">Pilihan</span></div>
+        <div class="pcard-h"><h2>⏱️ Had masa skrin harian</h2><span class="pill">Pilihan</span></div>
         <p class="pmuted small">Masa dikira apabila anak menggunakan Mod Anak pada peranti ini. Amaran mesra muncul 5 minit sebelum tamat, permainan yang sedang berjalan tidak diganggu, dan anda boleh menambah masa dengan pengesahan dewasa.</p>
         <div class="limits">${store.children.map((k) => {
           const l = limitOf(k.id).limit, left = remaining(k.id);
@@ -175,7 +175,7 @@ export function controlsPage(el) {
       </section>
 
       ${store.mode === "cloud" && !store.trial ? `<section class="pcard devices" data-devices>
-        <div class="pcard-h"><h3>📱 Peranti anak</h3><span class="pill">Tanpa kata laluan anda</span></div>
+        <div class="pcard-h"><h2>📱 Peranti anak</h2><span class="pill">Tanpa kata laluan anda</span></div>
         <p class="pmuted small">Anak boleh guna telefon/tablet sendiri tanpa emel & kata laluan anda. Peranti anak hanya ada Mod Anak — tiada laporan, tetapan atau Zon Ibu.</p>
         <div class="dev-way">
           <h4>🔑 Cara 1: Kod Keluarga <small class="pmuted">· sambung sekali, kekal tersambung</small></h4>
@@ -194,21 +194,21 @@ export function controlsPage(el) {
       </section>` : ""}
 
       <section class="pcard">
-        <div class="pcard-h"><h3>🔒 Keselamatan</h3></div>
+        <div class="pcard-h"><h2>🔒 Keselamatan</h2></div>
         <label class="switch"><input type="checkbox" data-gate-on ${gateEnabled() ? "checked" : ""}><span><b>Pintu ibu bapa</b><small>Soalan dewasa sebelum Mod Ibu Bapa, laporan, tetapan & profil anak</small></span></label>
         <button class="btn sm ghost" data-lock>🔐 Kunci Mod Ibu Bapa sekarang</button>
         <p class="pmuted small" style="margin-top:10px">Mod Anak tiada pautan luar, iklan atau pembelian. Kedai Pipi hanya menggunakan bintang yang diperoleh semasa belajar.</p>
       </section>
 
       <section class="pcard">
-        <div class="pcard-h"><h3>🎧 Pilihan pembelajaran</h3></div>
+        <div class="pcard-h"><h2>🎧 Pilihan pembelajaran</h2></div>
         <label class="switch"><input type="checkbox" data-sound ${isSoundOn() ? "checked" : ""}><span><b>Kesan bunyi</b><small>Bunyi betul/salah & sambutan</small></span></label>
         <label class="switch"><input type="checkbox" data-speak ${autoSpeakOn() ? "checked" : ""}><span><b>Baca soalan secara automatik</b><small>Sesuai untuk anak yang belum lancar membaca</small></span></label>
         <p class="pmuted small">Umur, Darjah dan avatar setiap anak diurus dalam <a href="#/anak">Profil Anak</a>. Sasaran aktiviti mingguan ditetapkan dalam <a href="#/laporan">Laporan</a>.</p>
       </section>
 
       <section class="pcard">
-        <div class="pcard-h"><h3>🔔 Pemberitahuan</h3></div>
+        <div class="pcard-h"><h2>🔔 Pemberitahuan</h2></div>
         <p class="pmuted small">Ilmora belum menghantar emel atau pemberitahuan. Semak Ringkasan atau Laporan untuk perkembangan terkini.</p>
       </section>
     </div>`;

@@ -1213,6 +1213,25 @@ for (const width of [360, 1280]) {
   }, { width });
 }
 
+// Accessibility (WCAG 2 A/AA + best practice) with axe-core when it is available: CI installs it with
+// `npm i --no-save axe-core@4`; locally the scenario is skipped if the package is missing.
+const AXE = await (async () => { try { const { createRequire } = await import("node:module"); return (await import("node:fs")).readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"); } catch { return process.env.AXE_PATH ? (await import("node:fs")).readFileSync(process.env.AXE_PATH, "utf8") : null; } })();
+if (AXE) {
+  const A11Y = ["/belajar", "/saya", "/games", "/peta", "/buku", "/sekolah", "/sekolah/bab/mat/4/koordinat", "/sekolah/main/mat/4/koordinat/latihan", "/ibubapa", "/kawalan", "/laporan", "/tetapan", "/zon-ibu", "/planner", "/tips", "/ganjaran", "/privasi"];
+  await scenario(`accessibility: no axe violations on the landing page and ${A11Y.length} app routes`, async (b) => {
+    const run = async () => {
+      await b.eval(AXE + "\n;0");
+      return b.eval(`axe.run(document, { resultTypes: ["violations"], runOnly: ["wcag2a", "wcag2aa", "best-practice"] }).then((r) => r.violations.map((v) => v.id + " ×" + v.nodes.length + ": " + v.nodes[0].target.join(" ")))`);
+    };
+    const bad = [];
+    await b.goto(URL_ + "#/"); await b.wait(900);
+    bad.push(...(await run()).map((v) => "/ " + v));
+    await guest(b);
+    for (const r of A11Y) { await b.hash(r); await b.wait(400); bad.push(...(await run()).map((v) => r + " " + v)); }
+    assert.deepEqual(bad, []);
+  }, { width: 390 });
+} else console.log("(accessibility scenario skipped: axe-core not installed)");
+
 // ------------------------------------------------------------------ report
 for (const s of servers) s.close();
 const pad = Math.max(...results.map((r) => r.name.length));

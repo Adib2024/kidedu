@@ -81,7 +81,7 @@ export function schoolReport({ child, starsOf, attempts = [], reviewItems = [], 
 const tone = (stars) => (stars >= 9 ? "s4" : stars >= 6 ? "s3" : stars >= 3 ? "s2" : stars > 0 ? "s1" : "s0");
 
 export function schoolReportHtml(r, childName) {
-  if (!r) return `<div class="sr-empty small muted">🎒 Sekolah: tetapkan Darjah anak dalam <a href="#/anak">Profil Anak</a> untuk melihat laporan ikut topik KSSR.</div>`;
+  if (!r) return `<div class="sr-empty small">🎒 Sekolah: tetapkan Darjah anak dalam <a href="#/anak">Profil Anak</a> untuk melihat laporan ikut topik KSSR.</div>`;
   const kpi = (v, l) => `<div class="panel center"><div class="kpi">${v}</div><div class="small muted">${l}</div></div>`;
   const advice = r.weak.length
     ? `Fokus minggu ini: <b>${esc(r.weak[0].subject)} — ${esc(r.weak[0].title)}</b> (${r.weak[0].pct}% betul). Cuba bab Latihan bersama-sama, atau cetak lembaran untuk latihan di atas kertas.`

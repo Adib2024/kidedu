@@ -64,7 +64,7 @@ export function runQuiz(el, opts) {
     el.innerHTML = `
       <div class="game-top">
         <button class="back" data-exit aria-label="Keluar">✖</button>
-        <div class="progress" aria-label="Kemajuan"><i style="width:${(i / qs.length) * 100}%"></i></div>
+        <div class="progress" role="progressbar" aria-label="Kemajuan" aria-valuemin="0" aria-valuemax="${qs.length}" aria-valuenow="${i}"><i style="width:${(i / qs.length) * 100}%"></i></div>
         <span class="star-pill">${i + 1}/${qs.length}</span>
       </div>
       <div class="card qcard">
